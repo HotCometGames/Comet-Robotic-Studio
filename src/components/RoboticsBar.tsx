@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useEditor } from '../store';
-import { newRobotProject, importAsset, exportAsset, sendCommands } from '../robotActions';
-import { definitionFor } from '../../shared/robotics';
+import { importAsset, exportAsset } from '../robotActions';
+import { projectAction } from '../projects';
+import { compileControllerScript } from '../../shared/controllerScripts';
+import { captureKeyboard } from '../keyboard';
 import { resetSimulation } from '../simulation';
 import { openCarTutorial } from '../carTutorial';
 
@@ -10,29 +12,24 @@ export function RoboticsBar() {
     status = useEditor((s) => s.status),
     frame = useEditor((s) => s.frame),
     visible = useEditor((s) => s.attachmentsVisible);
-  const [speed, setSpeed] = useState(4);
-  const controllers = scene.nodes.filter(
-    (n) =>
-      n.module &&
-      definitionFor(scene, n)?.simulation.kind === 'controller' &&
-      ['left', 'right'].includes(String(n.module.values.channel)),
+  const [keyboard, setKeyboard] = useState(false);
+  const keys = scene.nodes.flatMap((n) =>
+    n.module?.script ? compileControllerScript(n.module.script.source).keys : [],
   );
-  const drive = (left: number, right: number) =>
-    void sendCommands(
-      controllers.map((n) => ({
-        moduleId: n.id,
-        portId: 'input',
-        value: n.module!.values.channel === 'left' ? left : right,
-      })),
-    );
+  const signature = JSON.stringify(keys);
+  useEffect(() => {
+    if (keyboard && status === 'running') return captureKeyboard(new Set(keys.map((k) => k.code)));
+  }, [keyboard, status, signature]);
+  useEffect(() => {
+    if (status !== 'running') setKeyboard(false);
+  }, [status]);
   return (
     <div className="robotics-bar">
       <span className="robotics-label">ROBOTICS</span>
       <button className="car-tutorial-launch" onClick={openCarTutorial}>
         Build a car bot
       </button>
-      <button onClick={() => void newRobotProject()}>New robotics project</button>
-      <button onClick={() => void newRobotProject(true)}>Rover demo</button>
+      <button onClick={() => void projectAction('hub')}>Project hub</button>
       <button disabled={status !== 'editing'} onClick={() => void importAsset()}>
         Import asset
       </button>
@@ -54,33 +51,21 @@ export function RoboticsBar() {
       <button disabled={!frame || status === 'compiling'} onClick={() => void resetSimulation()}>
         Reset simulation
       </button>
-      {!!controllers.length && (
+      {!!keys.length && (
         <div className="manual-drive">
-          <span>DRIVE</span>
-          <input
-            aria-label="Drive speed"
-            type="number"
-            min={0}
-            max={18}
-            step={0.5}
-            value={speed}
-            onChange={(e) => setSpeed(Math.max(0, Math.min(18, Number(e.target.value))))}
-          />
-          <button disabled={!frame} onClick={() => drive(speed, speed)}>
-            Forward
+          <button
+            aria-pressed={keyboard}
+            disabled={status !== 'running'}
+            onClick={(e) => {
+              setKeyboard(!keyboard);
+              e.currentTarget.blur();
+            }}
+          >
+            {keyboard ? 'Release keyboard' : 'Enable keyboard controls'}
           </button>
-          <button disabled={!frame} onClick={() => drive(-speed, -speed)}>
-            Reverse
-          </button>
-          <button disabled={!frame} onClick={() => drive(-speed, speed)}>
-            Left
-          </button>
-          <button disabled={!frame} onClick={() => drive(speed, -speed)}>
-            Right
-          </button>
-          <button disabled={!frame} onClick={() => drive(0, 0)}>
-            Brake
-          </button>
+          <span title="Defined by controller scripts">
+            {[...new Set(keys.map((k) => `${k.code.replace('Key', '')}: ${k.label}`))].join(' · ')}
+          </span>
         </div>
       )}
       {frame?.diagnostics && (

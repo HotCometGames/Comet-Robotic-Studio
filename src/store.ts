@@ -62,7 +62,7 @@ export const useEditor = create<EditorState>((set, get) => ({
   status: 'editing',
   frame: null,
   error: null,
-  message: 'Ready. Add components or run the simulation.',
+  message: '',
   backend: 'Checking Python…',
   revision: 0,
   attachmentsVisible: false,
@@ -72,10 +72,10 @@ export const useEditor = create<EditorState>((set, get) => ({
     try {
       const next = clone(s.scene);
       fn(next);
-      parseScene(next);
+      const validated = parseScene(next);
       if (JSON.stringify(next) === JSON.stringify(s.scene)) return;
       set({
-        scene: next,
+        scene: validated,
         past: [...s.past.slice(-99), s.scene],
         future: [],
         revision: s.revision + 1,

@@ -1,6 +1,6 @@
 {
   "name": "comet-robotic-studio",
-  "version": "0.1.0",
+  "version": "0.3.2",
   "private": true,
   "description": "Local-first robotics scene editor and MuJoCo simulation studio",
   "main": "dist-electron/electron/main.js",
@@ -21,6 +21,7 @@
   "dependencies": {
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.5.0",
+    "acorn": "^8.19.0",
     "lucide-react": "^0.577.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",

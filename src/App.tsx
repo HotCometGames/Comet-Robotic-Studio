@@ -27,6 +27,11 @@ import { Explorer } from './components/Explorer';
 import { Inspector } from './components/Inspector';
 import { Assets } from './components/Assets';
 import { RoboticsBar } from './components/RoboticsBar';
+import { reloadScripts } from './scriptActions';
+import { ScriptCreationDialog } from './components/ScriptCreationDialog';
+import { EditorChooser } from './components/EditorChooser';
+import { ProjectHub } from './components/ProjectHub';
+import { useWorkspace } from './workspace';
 
 function Divider({ axis, onResize }: { axis: 'x' | 'y'; onResize: (delta: number) => void }) {
   return (
@@ -57,6 +62,15 @@ function Divider({ axis, onResize }: { axis: 'x' | 'y'; onResize: (delta: number
   );
 }
 export function App() {
+  const view = useWorkspace((s) => s.view);
+  return (
+    <>
+      <EditorChooser />
+      {view === 'editor' ? <EditorApp /> : <ProjectHub />}
+    </>
+  );
+}
+function EditorApp() {
   const s = useEditor();
   const [left, setLeft] = useState(235);
   const [right, setRight] = useState(290);
@@ -88,6 +102,7 @@ export function App() {
         useEditor.getState().setError(error);
       });
     const keydown = (e: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
       if (
         e.target instanceof HTMLInputElement ||
         e.target instanceof HTMLSelectElement ||
@@ -111,10 +126,15 @@ export function App() {
       }
     };
     window.addEventListener('keydown', keydown);
+    const refreshScripts = () => {
+      void reloadScripts().catch((error) => useEditor.getState().setError(error));
+    };
+    window.addEventListener('focus', refreshScripts);
     return () => {
       unsubscribe();
       offClose();
       window.removeEventListener('keydown', keydown);
+      window.removeEventListener('focus', refreshScripts);
     };
   }, []);
   useEffect(() => {
@@ -133,7 +153,8 @@ export function App() {
     void projectAction(action);
   };
   return (
-    <div className="studio">
+    <div className="studio" data-backend-ready={s.backend.startsWith('MuJoCo')}>
+      <ScriptCreationDialog />
       <header className="menubar">
         <div className="brand">
           <div className="brand-mark">
@@ -142,7 +163,6 @@ export function App() {
           <strong>
             COMET<span>ROBOTIC STUDIO</span>
           </strong>
-          <span className="phase-badge">PHASE 02</span>
         </div>
         <div className="menus" ref={menuRef}>
           <div>
@@ -158,6 +178,9 @@ export function App() {
                   <FilePlus2 size={14} />
                   New project<kbd>Ctrl N</kbd>
                 </button>
+                <button onClick={() => runMenu('hub')}>
+                  <FolderOpen size={14} /> Project hub
+                </button>
                 <button onClick={() => runMenu('open')}>
                   <FolderOpen size={14} />
                   Open project…<kbd>Ctrl O</kbd>
@@ -171,6 +194,11 @@ export function App() {
                   <ArrowDownToLine size={14} />
                   Save as…<kbd>Ctrl ⇧ S</kbd>
                 </button>
+                <hr />
+                <button onClick={() => runMenu('openCode')}>
+                  <FolderOpen size={14} /> Open project in code editor
+                </button>
+                <button onClick={() => runMenu('chooseEditor')}>Choose code editor…</button>
               </div>
             )}
           </div>
@@ -289,7 +317,6 @@ export function App() {
           >
             <Redo2 size={17} />
           </button>
-          <span className="version">v0.1.0</span>
         </div>
       </div>
       {s.error && (
@@ -340,9 +367,6 @@ export function App() {
         </div>
       </main>
       <footer className="statusbar">
-        <span className={`dot ${s.backend.startsWith('MuJoCo') ? 'green' : ''}`} />
-        <span>{s.backend}</span>
-        <span className="status-divider" />
         <span className="status-message">{s.message}</span>
         <span className="status-right">
           <Box size={12} />

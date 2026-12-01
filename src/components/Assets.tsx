@@ -4,7 +4,10 @@ import { useEditor } from '../store';
 import type { Prefab, Primitive } from '../../shared/scene';
 import { draggedNode, finishNodeDrag, beginModuleDrag } from '../drag';
 import { definitions } from '../../shared/robotics';
-import { addModule, exportAsset, importAsset } from '../robotActions';
+import { exportAsset, importAsset } from '../robotActions';
+import { ScriptAssetCard, ReloadScriptsButton } from './ScriptAssets';
+import { requestAddModule as addModule, requestNewScript } from '../moduleCreation';
+import { openCodeProject } from '../scriptActions';
 const assets = [
   { kind: 'box', label: 'Box', detail: '1 × 1 × 1 m', icon: Box },
   { kind: 'sphere', label: 'Sphere', detail: 'Radius 0.5 m', icon: Circle },
@@ -62,7 +65,7 @@ function PrefabCard({ prefab, editing }: { prefab: Prefab; editing: boolean }) {
 export function Assets() {
   const editing = useEditor((s) => s.status === 'editing');
   const scene = useEditor((s) => s.scene);
-  const [tab, setTab] = useState<'primitives' | 'prefabs' | 'modules'>('primitives');
+  const [tab, setTab] = useState<'primitives' | 'project' | 'modules'>('primitives');
   const [category, setCategory] = useState('all');
   const [dropTarget, setDropTarget] = useState(false);
   useEffect(() => {
@@ -92,15 +95,21 @@ export function Assets() {
         event.preventDefault();
         const id = draggedNode(event.dataTransfer);
         setDropTarget(false);
-        if (editing && id && useEditor.getState().savePrefab(id)) setTab('prefabs');
+        if (editing && id && useEditor.getState().savePrefab(id)) setTab('project');
         finishNodeDrag();
       }}
     >
       <div className="panel-heading">
         <Folder size={14} /> Asset browser <span className="heading-tag">LOCAL</span>
-        <span className="asset-heading-hint">
-          Drop a hierarchy object here to save a project prefab
-        </span>
+        {tab === 'project' && (
+          <div className="project-asset-tools">
+            <button disabled={!editing} onClick={requestNewScript}>
+              New script…
+            </button>
+            <button onClick={() => void openCodeProject()}>Open project in code editor</button>
+            <ReloadScriptsButton />
+          </div>
+        )}
       </div>
       <div className="asset-content">
         <div className="asset-sidebar">
@@ -115,18 +124,20 @@ export function Assets() {
           >
             <Box size={14} /> Primitives <small>5</small>
           </button>
-          <button className={tab === 'prefabs' ? 'active' : ''} onClick={() => setTab('prefabs')}>
-            <Package size={14} /> Project prefabs <small>{scene.prefabs.length}</small>
+          <button className={tab === 'project' ? 'active' : ''} onClick={() => setTab('project')}>
+            <Package size={14} /> Project assets{' '}
+            <small>{scene.prefabs.length + (scene.scripts?.length ?? 0)}</small>
           </button>
-          <p>
-            Prefabs save with the project.
-            <br />
-            Click a prefab to create a copy.
-          </p>
         </div>
         <div
           className="asset-cards"
-          aria-label={tab === 'prefabs' ? 'Project prefabs' : 'Primitives'}
+          aria-label={
+            tab === 'project'
+              ? 'Project assets'
+              : tab === 'modules'
+                ? 'Robotics modules'
+                : 'Primitives'
+          }
         >
           {tab === 'primitives' &&
             assets.map(({ kind, label, detail, icon: Icon }) => (
@@ -145,16 +156,23 @@ export function Assets() {
                 <small>{detail}</small>
               </button>
             ))}
-          {tab === 'prefabs' &&
+          {tab === 'project' &&
             scene.prefabs.map((prefab) => (
               <PrefabCard key={prefab.id} prefab={prefab} editing={editing} />
             ))}
-          {tab === 'prefabs' && !scene.prefabs.length && (
+          {tab === 'project' && !scene.prefabs.length && !scene.scripts?.length && (
             <div className="prefab-empty">
               <Package size={26} />
               <p>Drag an object from the hierarchy into this browser.</p>
               <span>Its children, transforms, materials and physics properties will be saved.</span>
             </div>
+          )}
+          {tab === 'project' && (
+            <>
+              {scene.scripts?.map((asset) => (
+                <ScriptAssetCard key={asset.id} asset={asset} />
+              ))}
+            </>
           )}
           {tab === 'modules' && (
             <div className="module-library">

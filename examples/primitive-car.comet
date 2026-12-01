@@ -108,8 +108,38 @@
       }
     },
     {
-      "id": "car-lesson:wheel-0",
+      "id": "car-lesson:wheel-assembly-0",
       "parentId": "car-lesson:car",
+      "name": "Front left wheel assembly",
+      "kind": "group",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#f0a45b",
+      "physics": {
+        "motion": "static",
+        "mass": 1,
+        "friction": 0.8
+      }
+    },
+    {
+      "id": "car-lesson:wheel-0",
+      "parentId": "car-lesson:wheel-assembly-0",
       "name": "Front left wheel",
       "kind": "cylinder",
       "visible": true,
@@ -153,8 +183,38 @@
       }
     },
     {
-      "id": "car-lesson:wheel-1",
+      "id": "car-lesson:wheel-assembly-1",
       "parentId": "car-lesson:car",
+      "name": "Front right wheel assembly",
+      "kind": "group",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#f0a45b",
+      "physics": {
+        "motion": "static",
+        "mass": 1,
+        "friction": 0.8
+      }
+    },
+    {
+      "id": "car-lesson:wheel-1",
+      "parentId": "car-lesson:wheel-assembly-1",
       "name": "Front right wheel",
       "kind": "cylinder",
       "visible": true,
@@ -198,8 +258,38 @@
       }
     },
     {
-      "id": "car-lesson:wheel-2",
+      "id": "car-lesson:wheel-assembly-2",
       "parentId": "car-lesson:car",
+      "name": "Rear left wheel assembly",
+      "kind": "group",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#f0a45b",
+      "physics": {
+        "motion": "static",
+        "mass": 1,
+        "friction": 0.8
+      }
+    },
+    {
+      "id": "car-lesson:wheel-2",
+      "parentId": "car-lesson:wheel-assembly-2",
       "name": "Rear left wheel",
       "kind": "cylinder",
       "visible": true,
@@ -243,8 +333,38 @@
       }
     },
     {
-      "id": "car-lesson:wheel-3",
+      "id": "car-lesson:wheel-assembly-3",
       "parentId": "car-lesson:car",
+      "name": "Rear right wheel assembly",
+      "kind": "group",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#f0a45b",
+      "physics": {
+        "motion": "static",
+        "mass": 1,
+        "friction": 0.8
+      }
+    },
+    {
+      "id": "car-lesson:wheel-3",
+      "parentId": "car-lesson:wheel-assembly-3",
       "name": "Rear right wheel",
       "kind": "cylinder",
       "visible": true,
@@ -289,7 +409,7 @@
     },
     {
       "id": "car-lesson:axle-0",
-      "parentId": "car-lesson:car",
+      "parentId": "car-lesson:wheel-assembly-0",
       "name": "Front left axle",
       "kind": "sphere",
       "visible": true,
@@ -335,7 +455,7 @@
     },
     {
       "id": "car-lesson:axle-1",
-      "parentId": "car-lesson:car",
+      "parentId": "car-lesson:wheel-assembly-1",
       "name": "Front right axle",
       "kind": "sphere",
       "visible": true,
@@ -381,7 +501,7 @@
     },
     {
       "id": "car-lesson:axle-2",
-      "parentId": "car-lesson:car",
+      "parentId": "car-lesson:wheel-assembly-2",
       "name": "Rear left axle",
       "kind": "sphere",
       "visible": true,
@@ -427,7 +547,7 @@
     },
     {
       "id": "car-lesson:axle-3",
-      "parentId": "car-lesson:car",
+      "parentId": "car-lesson:wheel-assembly-3",
       "name": "Rear right axle",
       "kind": "sphere",
       "visible": true,
@@ -473,7 +593,7 @@
     },
     {
       "id": "car-lesson:motor-0",
-      "parentId": "car-lesson:car",
+      "parentId": "car-lesson:wheel-assembly-0",
       "name": "Front left motor",
       "kind": "box",
       "visible": true,
@@ -513,7 +633,7 @@
     },
     {
       "id": "car-lesson:motor-1",
-      "parentId": "car-lesson:car",
+      "parentId": "car-lesson:wheel-assembly-1",
       "name": "Front right motor",
       "kind": "box",
       "visible": true,
@@ -553,7 +673,7 @@
     },
     {
       "id": "car-lesson:motor-2",
-      "parentId": "car-lesson:car",
+      "parentId": "car-lesson:wheel-assembly-2",
       "name": "Rear left motor",
       "kind": "box",
       "visible": true,
@@ -593,7 +713,7 @@
     },
     {
       "id": "car-lesson:motor-3",
-      "parentId": "car-lesson:car",
+      "parentId": "car-lesson:wheel-assembly-3",
       "name": "Rear right motor",
       "kind": "box",
       "visible": true,
@@ -632,8 +752,38 @@
       }
     },
     {
-      "id": "car-lesson:left",
+      "id": "car-lesson:controls",
       "parentId": "car-lesson:car",
+      "name": "Control — keyboard drive scripts",
+      "kind": "group",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#f0a45b",
+      "physics": {
+        "motion": "static",
+        "mass": 1,
+        "friction": 0.8
+      }
+    },
+    {
+      "id": "car-lesson:left",
+      "parentId": "car-lesson:controls",
       "name": "Left drive controller",
       "kind": "box",
       "visible": true,
@@ -662,20 +812,41 @@
       },
       "module": {
         "definitionId": "comet.controller",
-        "definitionVersion": "1.0.0",
+        "definitionVersion": "2.0.0",
         "values": {
           "body": "car-lesson:chassis",
           "enabled": true,
           "label": "left drive",
-          "channel": "left",
-          "gain": 1,
-          "offset": 0
+          "updateHz": 100
+        },
+        "script": {
+          "language": "comet-js-v1",
+          "source": "// Left wheel drive. Robot forward = +X; left = +Y.\n// Bind frontLeftMotor and rearLeftMotor to the matching wheel motors.\n// W/S drive; A/D turn. Releasing all keys commands zero wheel speed.\nconst speed = variable(4, { min: 0, max: 12, label: \"Speed\" });\nconst frontLeftMotor = output(\"float\", { unit: \"rad/s\", label: \"Front left motor\" });\nconst rearLeftMotor = output(\"float\", { unit: \"rad/s\", label: \"Rear left motor\" });\nconst forward = key(\"KeyW\", { label: \"Forward\" });\nconst reverse = key(\"KeyS\", { label: \"Reverse\" });\nconst turnLeft = key(\"KeyA\", { label: \"Turn left\" });\nconst turnRight = key(\"KeyD\", { label: \"Turn right\" });\n\nfunction update(dt) {\n  let drive = 0;\n  if (forward.held()) drive = speed;\n  if (reverse.held()) drive = -speed;\n  let turn = 0;\n  if (turnLeft.held()) turn = speed;\n  if (turnRight.held()) turn = -speed;\n  frontLeftMotor.set(drive - turn);\n  rearLeftMotor.set(drive - turn);\n}\n",
+          "values": {
+            "speed": 4
+          },
+          "inputs": {},
+          "outputs": {
+            "frontLeftMotor": [
+              {
+                "moduleId": "car-lesson:motor-0",
+                "portId": "command"
+              }
+            ],
+            "rearLeftMotor": [
+              {
+                "moduleId": "car-lesson:motor-2",
+                "portId": "command"
+              }
+            ]
+          },
+          "assetId": "script:car-lesson:left"
         }
       }
     },
     {
       "id": "car-lesson:right",
-      "parentId": "car-lesson:car",
+      "parentId": "car-lesson:controls",
       "name": "Right drive controller",
       "kind": "box",
       "visible": true,
@@ -704,14 +875,35 @@
       },
       "module": {
         "definitionId": "comet.controller",
-        "definitionVersion": "1.0.0",
+        "definitionVersion": "2.0.0",
         "values": {
           "body": "car-lesson:chassis",
           "enabled": true,
           "label": "right drive",
-          "channel": "right",
-          "gain": 1,
-          "offset": 0
+          "updateHz": 100
+        },
+        "script": {
+          "language": "comet-js-v1",
+          "source": "// Right wheel drive. Robot forward = +X; left = +Y.\n// Bind frontRightMotor and rearRightMotor to the matching wheel motors.\n// W/S drive; A/D turn. Releasing all keys commands zero wheel speed.\nconst speed = variable(4, { min: 0, max: 12, label: \"Speed\" });\nconst frontRightMotor = output(\"float\", { unit: \"rad/s\", label: \"Front right motor\" });\nconst rearRightMotor = output(\"float\", { unit: \"rad/s\", label: \"Rear right motor\" });\nconst forward = key(\"KeyW\", { label: \"Forward\" });\nconst reverse = key(\"KeyS\", { label: \"Reverse\" });\nconst turnLeft = key(\"KeyA\", { label: \"Turn left\" });\nconst turnRight = key(\"KeyD\", { label: \"Turn right\" });\n\nfunction update(dt) {\n  let drive = 0;\n  if (forward.held()) drive = speed;\n  if (reverse.held()) drive = -speed;\n  let turn = 0;\n  if (turnLeft.held()) turn = speed;\n  if (turnRight.held()) turn = -speed;\n  frontRightMotor.set(drive + turn);\n  rearRightMotor.set(drive + turn);\n}\n",
+          "values": {
+            "speed": 4
+          },
+          "inputs": {},
+          "outputs": {
+            "frontRightMotor": [
+              {
+                "moduleId": "car-lesson:motor-1",
+                "portId": "command"
+              }
+            ],
+            "rearRightMotor": [
+              {
+                "moduleId": "car-lesson:motor-3",
+                "portId": "command"
+              }
+            ]
+          },
+          "assetId": "script:car-lesson:right"
         }
       }
     }
@@ -725,6 +917,18 @@
     "timestep": 0.002
   },
   "prefabs": [],
+  "scripts": [
+    {
+      "id": "script:car-lesson:left",
+      "name": "Left drive controller Script",
+      "source": "// Left wheel drive. Robot forward = +X; left = +Y.\n// Bind frontLeftMotor and rearLeftMotor to the matching wheel motors.\n// W/S drive; A/D turn. Releasing all keys commands zero wheel speed.\nconst speed = variable(4, { min: 0, max: 12, label: \"Speed\" });\nconst frontLeftMotor = output(\"float\", { unit: \"rad/s\", label: \"Front left motor\" });\nconst rearLeftMotor = output(\"float\", { unit: \"rad/s\", label: \"Rear left motor\" });\nconst forward = key(\"KeyW\", { label: \"Forward\" });\nconst reverse = key(\"KeyS\", { label: \"Reverse\" });\nconst turnLeft = key(\"KeyA\", { label: \"Turn left\" });\nconst turnRight = key(\"KeyD\", { label: \"Turn right\" });\n\nfunction update(dt) {\n  let drive = 0;\n  if (forward.held()) drive = speed;\n  if (reverse.held()) drive = -speed;\n  let turn = 0;\n  if (turnLeft.held()) turn = speed;\n  if (turnRight.held()) turn = -speed;\n  frontLeftMotor.set(drive - turn);\n  rearLeftMotor.set(drive - turn);\n}\n"
+    },
+    {
+      "id": "script:car-lesson:right",
+      "name": "Right drive controller Script",
+      "source": "// Right wheel drive. Robot forward = +X; left = +Y.\n// Bind frontRightMotor and rearRightMotor to the matching wheel motors.\n// W/S drive; A/D turn. Releasing all keys commands zero wheel speed.\nconst speed = variable(4, { min: 0, max: 12, label: \"Speed\" });\nconst frontRightMotor = output(\"float\", { unit: \"rad/s\", label: \"Front right motor\" });\nconst rearRightMotor = output(\"float\", { unit: \"rad/s\", label: \"Rear right motor\" });\nconst forward = key(\"KeyW\", { label: \"Forward\" });\nconst reverse = key(\"KeyS\", { label: \"Reverse\" });\nconst turnLeft = key(\"KeyA\", { label: \"Turn left\" });\nconst turnRight = key(\"KeyD\", { label: \"Turn right\" });\n\nfunction update(dt) {\n  let drive = 0;\n  if (forward.held()) drive = speed;\n  if (reverse.held()) drive = -speed;\n  let turn = 0;\n  if (turnLeft.held()) turn = speed;\n  if (turnRight.held()) turn = -speed;\n  frontRightMotor.set(drive + turn);\n  rearRightMotor.set(drive + turn);\n}\n"
+    }
+  ],
   "robotics": {
     "version": 1,
     "definitions": [],
@@ -754,52 +958,7 @@
         "childBodyId": "car-lesson:wheel-3"
       }
     ],
-    "connections": [
-      {
-        "id": "car-lesson:motor-0:drive",
-        "from": {
-          "moduleId": "car-lesson:left",
-          "portId": "output"
-        },
-        "to": {
-          "moduleId": "car-lesson:motor-0",
-          "portId": "command"
-        }
-      },
-      {
-        "id": "car-lesson:motor-1:drive",
-        "from": {
-          "moduleId": "car-lesson:right",
-          "portId": "output"
-        },
-        "to": {
-          "moduleId": "car-lesson:motor-1",
-          "portId": "command"
-        }
-      },
-      {
-        "id": "car-lesson:motor-2:drive",
-        "from": {
-          "moduleId": "car-lesson:left",
-          "portId": "output"
-        },
-        "to": {
-          "moduleId": "car-lesson:motor-2",
-          "portId": "command"
-        }
-      },
-      {
-        "id": "car-lesson:motor-3:drive",
-        "from": {
-          "moduleId": "car-lesson:right",
-          "portId": "output"
-        },
-        "to": {
-          "moduleId": "car-lesson:motor-3",
-          "portId": "command"
-        }
-      }
-    ],
+    "connections": [],
     "attachments": []
   }
 }

@@ -15,7 +15,7 @@ import {
 import { useEditor } from '../store';
 import { canReparent, type SceneNode } from '../../shared/scene';
 import { beginNodeDrag, draggedNode, finishNodeDrag, draggedDefinition } from '../drag';
-import { addModule } from '../robotActions';
+import { requestAddModule as addModule } from '../moduleCreation';
 
 function Row({ node, depth }: { node: SceneNode; depth: number }) {
   const [expanded, setExpanded] = useState(true);
@@ -204,14 +204,6 @@ export function Explorer() {
           .map((node) => (
             <Row key={node.id} node={node} depth={1} />
           ))}
-      </div>
-      <div className="explorer-bottom">
-        <div>
-          <span className="dot green" />
-          LOCAL WORKSPACE
-        </div>
-        <p>Drag to parent. Drop below to save.</p>
-        <span className="subtle">Drop on the scene name to unparent.</span>
       </div>
     </aside>
   );

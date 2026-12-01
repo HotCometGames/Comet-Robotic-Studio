@@ -1,6 +1,13 @@
 import { validateRoboticsSchema, validateModuleSchema } from './validators';
 import catalog from './catalog.json';
 import type { SceneDocument, SceneNode, Vec3 } from './scene';
+import {
+  compileControllerScript,
+  scriptPorts,
+  logicalConnections,
+  validProperty,
+  type ControllerScript,
+} from './controllerScripts';
 
 export type Value = string | number | boolean | number[];
 export type Property = {
@@ -53,13 +60,14 @@ export interface ModuleDefinition {
     implementation: string;
     limitations: string[];
   };
-  scripting?: { language: 'comet-expression-v1'; interface: string };
+  scripting?: { language: 'comet-expression-v1' | 'comet-js-v1'; interface: string };
   capabilities: string[];
 }
 export interface ModuleInstance {
   definitionId: string;
   definitionVersion: string;
   values: Record<string, Value>;
+  script?: ControllerScript;
 }
 export interface Endpoint {
   moduleId: string;
@@ -191,7 +199,7 @@ export function validateModuleDefinition(input: unknown): ModuleDefinition {
     joint: ['fixed', 'revolute', 'prismatic', 'continuous'],
     actuator: ['motor', 'servo'],
     sensor: ['distance', 'joint-position', 'joint-velocity', 'imu'],
-    controller: ['controller', 'expression'],
+    controller: ['controller', 'expression', 'script'],
   };
   if (!supported[d.simulation.kind].includes(d.simulation.implementation))
     throw new Error('Unsupported simulation implementation for this module kind.');
@@ -254,6 +262,9 @@ export function isBody(scene: SceneDocument, node: SceneNode) {
     ? definitionFor(scene, node)?.simulation.kind === 'body'
     : node.kind !== 'group';
 }
+export function portsFor(scene: SceneDocument, node: SceneNode): Port[] {
+  return scriptPorts(node) ?? definitionFor(scene, node)?.ports ?? [];
+}
 export function attachmentCompatible(a: AttachmentPoint, b: AttachmentPoint) {
   return (a.accepts ?? [a.type]).includes(b.type) && (b.accepts ?? [b.type]).includes(a.type);
 }
@@ -285,6 +296,46 @@ export function validateRobotics(scene: SceneDocument, compiling = false) {
       for (const key of Object.keys(values))
         if (!Object.hasOwn(d.properties, key))
           throw new Error(`${n.name}: unknown property ${key}.`);
+      if (n.module.script) {
+        const script = n.module.script;
+        if (d.simulation.kind !== 'controller' || script.language !== 'comet-js-v1')
+          throw new Error('Only computing modules can have controller scripts.');
+        const p = compileControllerScript(script.source);
+        if (
+          [script.values, script.inputs, script.outputs].some(
+            (v) => !v || typeof v !== 'object' || Array.isArray(v),
+          )
+        )
+          throw new Error('Invalid controller script configuration.');
+        if (
+          Object.keys(script.values).some((k) => !p.variables.some((v) => v.name === k)) ||
+          p.variables.some((v) => !validProperty(v.property, script.values[v.name]))
+        )
+          throw new Error(`${n.name}: invalid script variable.`);
+        if (
+          Object.keys(script.inputs).some((k) => !p.inputs.some((v) => v.id === k)) ||
+          Object.keys(script.outputs).some((k) => !p.outputs.some((v) => v.id === k))
+        )
+          throw new Error('Unknown script reference.');
+        for (const port of p.inputs)
+          if (!(port.id in script.inputs)) throw new Error('Missing script input reference.');
+        for (const port of p.outputs)
+          if (!Array.isArray(script.outputs[port.id]) || script.outputs[port.id].length > 2000)
+            throw new Error('Invalid script output references.');
+        const endpointValid = (e: unknown) =>
+          !!e &&
+          typeof e === 'object' &&
+          !Array.isArray(e) &&
+          typeof (e as Endpoint).moduleId === 'string' &&
+          typeof (e as Endpoint).portId === 'string';
+        if (
+          Object.values(script.inputs).some((e) => e !== null && !endpointValid(e)) ||
+          Object.values(script.outputs)
+            .flat()
+            .some((e) => !endpointValid(e))
+        )
+          throw new Error('Invalid script reference endpoint.');
+      }
       for (const [key, p] of Object.entries(d.properties))
         if (p.type === 'reference' && values[key]) {
           const id = String(values[key]);
@@ -339,11 +390,11 @@ export function validateRobotics(scene: SceneDocument, compiling = false) {
     }
   }
   const occupied = new Set<string>();
-  for (const c of r.connections) {
+  for (const c of logicalConnections(scene)) {
     const a = nodes.get(c.from.moduleId),
       b = nodes.get(c.to.moduleId);
-    const out = a && definitionFor(scene, a)?.ports.find((p) => p.id === c.from.portId);
-    const input = b && definitionFor(scene, b)?.ports.find((p) => p.id === c.to.portId);
+    const out = a && portsFor(scene, a).find((p) => p.id === c.from.portId);
+    const input = b && portsFor(scene, b).find((p) => p.id === c.to.portId);
     if (!out || !input || !compatiblePorts(out, input))
       throw new Error('Incompatible logical ports (direction, data type, shape or unit).');
     const key = `${b!.id}/${input.id}`;

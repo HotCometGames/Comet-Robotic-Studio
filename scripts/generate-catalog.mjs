@@ -241,33 +241,29 @@ const computing = ['controller', 'expression'].map((kind) =>
     'computing',
     'box',
     'controller',
-    kind,
+    'script',
     {
       body: ref('Mounted body (optional)', 'body'),
       enabled: p('Enabled', 'boolean', true),
       label: p('Label', 'text', 'Controller'),
-      channel: p('Drive channel', 'enum', 'general', { options: ['general', 'left', 'right'] }),
-      gain: num('Gain', 1, -100, 100),
-      offset: num('Offset', 0, -100, 100),
-      ...(kind === 'expression'
-        ? {
-            expression: p('Expression', 'text', 'input * gain + offset', {
-              description:
-                'Allowed: input, gain, offset, time, pi; arithmetic, sin/cos/abs/min/max/clamp. No Python execution.',
-            }),
-          }
-        : {}),
+      updateHz: num('Script update frequency', 100, 1, 1000, 'Hz'),
     },
-    [port('input', 'input', 'float', '', [], 0, -100, 100), port('output', 'output')],
-    kind === 'expression'
-      ? ['Restricted scalar expression language, not arbitrary Python or JavaScript.']
-      : [],
+    [],
+    [
+      'Attach a script to define variables, I/O references and keyboard bindings. Bounded JavaScript-style lifecycle; no imports, loops or arbitrary system access.',
+    ],
   ),
 );
-computing[1].scripting = {
-  language: 'comet-expression-v1',
-  interface: 'output = expression(input, gain, offset, time)',
-};
+for (const d of computing) {
+  d.version = '2.0.0';
+  d.scripting = {
+    language: 'comet-js-v1',
+    interface:
+      'function start(); function update(dt); variable(), state(), input(), output(), key()',
+  };
+  d.description =
+    'Script-driven computing module. All variables, references and controls are declared in its attached script.';
+}
 const catalog = [...bodies, ...joints, ...actuators, ...sensors, ...computing];
 mkdirSync('backend/data', { recursive: true });
 writeFileSync('shared/catalog.json', JSON.stringify(catalog, null, 2) + '\n');

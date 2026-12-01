@@ -1,4 +1,6 @@
 import { useEditor } from './store';
+import { releaseKeyboard } from './keyboard';
+import { reloadScripts } from './scriptActions';
 
 let generation = 0;
 let timer: ReturnType<typeof setTimeout> | undefined;
@@ -6,6 +8,7 @@ let inFlight: Promise<unknown> | null = null;
 let stopping = false;
 
 async function compile() {
+  await reloadScripts();
   useEditor.setState({ status: 'compiling', error: null });
   try {
     const frame = await window.studio.compile(useEditor.getState().scene);
@@ -67,6 +70,7 @@ export async function play() {
 export function pause() {
   if (useEditor.getState().status === 'compiling') return;
   generation++;
+  releaseKeyboard();
   clearTimeout(timer);
   useEditor.setState({ status: 'paused', message: 'Simulation paused.' });
 }

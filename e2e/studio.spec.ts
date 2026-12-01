@@ -3,11 +3,13 @@ import path from 'node:path';
 import os from 'node:os';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { PerspectiveCamera, Vector3 } from 'three';
+import { bootProject, switchProject, cleanHubProjects } from './hubHelpers';
 let app: ElectronApplication;
 test.afterEach(async () => {
   if (app) {
     await app.evaluate(({ app }) => app.exit(0));
     await app.close().catch(() => {});
+    await cleanHubProjects(app);
   }
 });
 
@@ -24,6 +26,7 @@ test('hierarchy drag parenting and project prefab persistence', async () => {
   const page = await app.firstWindow();
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
+  await bootProject(app, page);
   await expect(page.getByLabel('Object name')).toHaveValue('Rigid body', { timeout: 30000 });
   await page.getByRole('button', { name: 'Add Sphere', exact: true }).click();
   const sphere = page
@@ -77,24 +80,25 @@ test('hierarchy drag parenting and project prefab persistence', async () => {
   await prefab.click();
   await expect(page.getByRole('treeitem')).toHaveCount(5);
   const directory = await mkdtemp(path.join(os.tmpdir(), 'comet-prefab-e2e-'));
-  const file = path.join(directory, 'prefabs.comet');
+  const file = path.join(directory, 'prefabs', 'prefabs.comet');
   try {
     await app.evaluate(({ dialog }, file) => {
       dialog.showSaveDialog = (async () => ({ canceled: false, filePath: file })) as any;
       dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [file] })) as any;
       dialog.showMessageBox = (async () => ({ response: 1, checkboxChecked: false })) as any;
     }, file);
-    await page.getByRole('button', { name: 'Save project', exact: true }).click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
+    await page.getByRole('button', { name: /^Save as/ }).click();
     await expect(page.getByText('Project saved to disk.')).toBeVisible();
     const saved = JSON.parse(await readFile(file, 'utf8'));
     expect(saved.prefabs).toHaveLength(1);
     expect(saved.prefabs[0].nodes).toHaveLength(2);
     expect(saved.nodes).toHaveLength(5);
-    await page.getByRole('button', { name: 'File', exact: true }).click();
-    await page.getByRole('button', { name: /New project/ }).click();
+    await switchProject(app, page, 'Blank project');
     await expect(prefab).toHaveCount(0);
     await page.getByRole('button', { name: 'File', exact: true }).click();
-    await page.getByRole('button', { name: /Open project/ }).click();
+    await page.getByRole('button', { name: /^Open project…/ }).click();
+    await page.getByRole('button', { name: /Project assets/ }).click();
     await expect(prefab).toBeVisible();
     await expect(page.getByRole('treeitem')).toHaveCount(5);
     await prefab.click();
@@ -124,7 +128,10 @@ test('desktop editing, persistence and real MuJoCo IPC', async () => {
   const page = await app.firstWindow();
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await expect(page.getByText(/MuJoCo 3/).last()).toBeVisible({ timeout: 30000 });
+  await bootProject(app, page);
+  await expect(page.locator('.studio')).toHaveAttribute('data-backend-ready', 'true', {
+    timeout: 30000,
+  });
   if (process.env.COMET_APP_EXECUTABLE) {
     const backend = await page.evaluate(() => window.studio.backendInfo());
     expect(backend.python).toMatch(/physics[\\/]comet-physics(?:\.exe)?$/);
@@ -157,7 +164,7 @@ test('desktop editing, persistence and real MuJoCo IPC', async () => {
   await page.mouse.up();
   expect((await separator.boundingBox())!.x).toBeGreaterThan(bounds.x + 20);
   const directory = await mkdtemp(path.join(os.tmpdir(), 'comet-e2e-'));
-  const file = path.join(directory, 'integration.comet');
+  const file = path.join(directory, 'integration', 'integration.comet');
   try {
     // Exercise real save/open IPC and disk IO; replace only native OS dialogs.
     await app.evaluate(({ dialog }, file) => {
@@ -165,13 +172,14 @@ test('desktop editing, persistence and real MuJoCo IPC', async () => {
       dialog.showOpenDialog = (async () => ({ canceled: false, filePaths: [file] })) as any;
       dialog.showMessageBox = (async () => ({ response: 1, checkboxChecked: false })) as any;
     }, file);
-    await page.getByRole('button', { name: 'Save project', exact: true }).first().click();
+    await page.getByRole('button', { name: 'File', exact: true }).click();
+    await page.getByRole('button', { name: /^Save as/ }).click();
     await expect(page.getByText('Project saved to disk.')).toBeVisible();
     const saved = JSON.parse(await readFile(file, 'utf8'));
     expect(saved.nodes).toHaveLength(5);
     await page.getByRole('button', { name: 'Delete object', exact: true }).click();
     await page.getByRole('button', { name: 'File', exact: true }).click();
-    await page.getByRole('button', { name: /Open project/ }).click();
+    await page.getByRole('button', { name: /^Open project…/ }).click();
     await expect(page.getByRole('treeitem')).toHaveCount(5);
     // Full renderer -> preload -> Electron -> Python/MuJoCo -> renderer roundtrip.
     const frame = await page.evaluate(async (scene) => {
@@ -265,7 +273,7 @@ test('desktop editing, persistence and real MuJoCo IPC', async () => {
     await expect(rotation).toHaveValue('0');
     await page.getByRole('button', { name: 'File', exact: true }).click();
     await page.getByRole('button', { name: /New project/ }).click();
-    await expect(page.getByRole('treeitem')).toHaveCount(2);
+    await expect(page.getByRole('heading', { name: 'Choose your starting point' })).toBeVisible();
     expect(errors).toEqual([]);
   } finally {
     await rm(directory, { recursive: true, force: true });

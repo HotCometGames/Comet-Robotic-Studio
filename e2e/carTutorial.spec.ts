@@ -2,12 +2,14 @@ import { test, expect, _electron as electron, type ElectronApplication } from '@
 import path from 'node:path';
 import os from 'node:os';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { bootProject, cleanHubProjects } from './hubHelpers';
 
 let app: ElectronApplication;
 test.afterEach(async () => {
   if (app) {
     await app.evaluate(({ app }) => app.exit(0));
     await app.close().catch(() => {});
+    await cleanHubProjects(app);
   }
 });
 test('car onboarding protects work and teaches a real build, edit, drive, turn and save', async () => {
@@ -23,9 +25,12 @@ test('car onboarding protects work and teaches a real build, edit, drive, turn a
   const page = await app.firstWindow();
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await expect(page.getByText(/MuJoCo 3/).last()).toBeVisible({ timeout: 30000 });
+  await bootProject(app, page);
+  await expect(page.locator('.studio')).toHaveAttribute('data-backend-ready', 'true', {
+    timeout: 30000,
+  });
   const directory = await mkdtemp(path.join(os.tmpdir(), 'comet-car-lesson-'));
-  const file = path.join(directory, 'my-first-car.comet');
+  const file = path.join(directory, 'my-first-car', 'my-first-car.comet');
   try {
     await app.evaluate(({ dialog }, file) => {
       dialog.showSaveDialog = (async () => ({ canceled: false, filePath: file })) as any;
@@ -53,14 +58,14 @@ test('car onboarding protects work and teaches a real build, edit, drive, turn a
     await expect(page.getByRole('treeitem')).toHaveCount(3);
     await next.click();
     await lesson.getByRole('button', { name: 'Add four wheels', exact: true }).click();
-    await expect(page.getByRole('treeitem')).toHaveCount(7);
+    await expect(page.getByRole('treeitem')).toHaveCount(11);
     await next.click();
     await lesson.getByRole('button', { name: 'Create axle joints', exact: true }).click();
     await next.click();
     await lesson.getByRole('button', { name: 'Add wheel motors', exact: true }).click();
     await next.click();
     await lesson.getByRole('button', { name: 'Connect drive controllers', exact: true }).click();
-    await expect(page.getByRole('treeitem')).toHaveCount(17);
+    await expect(page.getByRole('treeitem')).toHaveCount(22);
     await next.click();
     await expect(lesson.getByRole('heading', { name: 'Make a real edit' })).toBeVisible();
     await expect(next).toBeDisabled();
@@ -72,7 +77,8 @@ test('car onboarding protects work and teaches a real build, edit, drive, turn a
     await next.click();
     await expect(next).toBeDisabled();
     await page.getByRole('button', { name: 'Minimize car lesson' }).click();
-    await page.getByRole('button', { name: 'Forward', exact: true }).click();
+    await page.getByRole('button', { name: 'Enable keyboard controls', exact: true }).click();
+    await page.keyboard.down('w');
     await expect
       .poll(
         async () =>
@@ -82,10 +88,11 @@ test('car onboarding protects work and teaches a real build, edit, drive, turn a
       .toBeGreaterThan(0.8);
     await page.getByRole('button', { name: 'Resume car bot lesson' }).click();
     await expect(next).toBeEnabled({ timeout: 10000 });
+    await page.keyboard.up('w');
     await next.click();
-    await page.getByRole('button', { name: 'Left', exact: true }).click();
+    await page.keyboard.down('a');
     await expect(next).toBeEnabled({ timeout: 10000 });
-    await page.getByRole('button', { name: 'Brake', exact: true }).click();
+    await page.keyboard.up('a');
     await next.click();
     await lesson.getByRole('button', { name: 'Stop & save car prefab', exact: true }).click();
     await expect(page.getByText('EDIT MODE')).toBeVisible();
@@ -97,15 +104,17 @@ test('car onboarding protects work and teaches a real build, edit, drive, turn a
     await lesson.getByRole('button', { name: 'Finish lesson', exact: true }).click();
     await expect(lesson.getByRole('heading', { name: 'Your car bot is ready.' })).toBeVisible();
     const project = JSON.parse(await readFile(file, 'utf8'));
-    expect(project.nodes).toHaveLength(17);
+    expect(project.nodes).toHaveLength(22);
     expect(project.robotics.joints).toHaveLength(4);
-    expect(project.robotics.connections).toHaveLength(4);
+    expect(
+      project.nodes.flatMap((n: any) => Object.values(n.module?.script?.outputs ?? {}).flat()),
+    ).toHaveLength(4);
     expect(project.prefabs).toHaveLength(1);
     expect(project.prefabs[0].robotics.joints).toHaveLength(4);
     await page.screenshot({ path: 'test-results/car-onboarding.png' });
     await lesson.getByRole('button', { name: 'Keep building', exact: true }).click();
     await expect(lesson).toHaveCount(0);
-    await expect(page.getByRole('treeitem')).toHaveCount(17);
+    await expect(page.getByRole('treeitem')).toHaveCount(22);
     expect(errors).toEqual([]);
     await expect(page.getByRole('alert')).toHaveCount(0);
   } finally {

@@ -2,23 +2,16 @@ import { useEffect, useState } from 'react';
 import { useEditor } from '../store';
 import {
   definitionFor,
-  compatiblePorts,
+  portsFor,
   propertyValid,
-  definitions,
   isBody,
   type Property,
   type Value,
 } from '../../shared/robotics';
 import type { SceneNode } from '../../shared/scene';
-import {
-  applyJoint,
-  connectInput,
-  updateModule,
-  snapModules,
-  snapNearest,
-  exportAsset,
-  sendCommands,
-} from '../robotActions';
+import { applyJoint, updateModule, snapModules, snapNearest, exportAsset } from '../robotActions';
+import { logicalConnections } from '../../shared/controllerScripts';
+import { ControllerInspector } from './ControllerInspector';
 
 export function ValueField({
   property,
@@ -137,7 +130,8 @@ export function ModuleInspector({ node }: { node: SceneNode }) {
   }));
   const selectedTarget = scene.nodes.find((n) => n.id === target);
   const targetDefinition = selectedTarget && definitionFor(scene, selectedTarget);
-  const incoming = scene.robotics?.connections ?? [];
+  const incoming = logicalConnections(scene);
+  const ports = portsFor(scene, node);
   return (
     <div className="module-inspector" data-testid="module-inspector">
       <div className="inspector-section">
@@ -185,6 +179,7 @@ export function ModuleInspector({ node }: { node: SceneNode }) {
             </label>
           ))}
       </div>
+      {d.simulation.kind === 'controller' && <ControllerInspector key={node.id} node={node} />}
       {d.simulation.kind === 'joint' && (
         <div className="inspector-section">
           <h4>
@@ -328,10 +323,10 @@ export function ModuleInspector({ node }: { node: SceneNode }) {
       )}
       <div className="inspector-section">
         <h4>
-          LOGICAL PORTS <span>{d.ports.length}</span>
+          LOGICAL PORTS <span>{ports.length}</span>
         </h4>
-        {!d.ports.length && <p className="field-hint">No logical ports on this module.</p>}
-        {d.ports.map((port) => {
+        {!ports.length && <p className="field-hint">No logical ports on this module.</p>}
+        {ports.map((port) => {
           const connection = incoming.find(
             (c) => c.to.moduleId === node.id && c.to.portId === port.id,
           );
@@ -347,34 +342,20 @@ export function ModuleInspector({ node }: { node: SceneNode }) {
                 </small>
               </label>
               {port.direction === 'input' && (
-                <select
-                  aria-label={`Connection ${port.name}`}
-                  disabled={!editing}
-                  value={connection ? JSON.stringify(connection.from) : ''}
-                  onChange={(e) =>
-                    connectInput(
-                      node.id,
-                      port.id,
-                      e.target.value ? JSON.parse(e.target.value) : null,
-                    )
-                  }
-                >
-                  <option value="">Unconnected / manual</option>
-                  {scene.nodes
-                    .filter((n) => n.module)
-                    .flatMap((n) =>
-                      (definitionFor(scene, n)?.ports ?? [])
-                        .filter((out) => compatiblePorts(out, port))
-                        .map((out) => (
-                          <option
-                            key={`${n.id}/${out.id}`}
-                            value={JSON.stringify({ moduleId: n.id, portId: out.id })}
-                          >
-                            {n.name} → {out.name}
-                          </option>
-                        )),
-                    )}
-                </select>
+                <div aria-label={`Input source ${port.name}`}>
+                  {connection ? (
+                    <button
+                      className="text-button"
+                      onClick={() => useEditor.setState({ selectedId: connection.from.moduleId })}
+                    >
+                      {scene.nodes.find((n) => n.id === connection.from.moduleId)?.name} →{' '}
+                      {connection.from.portId}
+                    </button>
+                  ) : (
+                    'Unbound'
+                  )}
+                  <p className="field-hint">Read-only. Edit references on the controller script.</p>
+                </div>
               )}
               {live !== undefined && (
                 <output aria-label={`Live ${port.name}`}>
@@ -384,31 +365,6 @@ export function ModuleInspector({ node }: { node: SceneNode }) {
                       ? live.toFixed(4)
                       : String(live)}
                 </output>
-              )}
-              {!editing && port.direction === 'input' && !connection && (
-                <ValueField
-                  label={`Command ${port.name}`}
-                  property={
-                    {
-                      label: port.name,
-                      type:
-                        port.dataType === 'float'
-                          ? 'number'
-                          : port.dataType === 'vector'
-                            ? 'vector'
-                            : port.dataType === 'array'
-                              ? 'array'
-                              : port.dataType,
-                      default: port.default,
-                      min: port.min,
-                      max: port.max,
-                    } as Property
-                  }
-                  value={live ?? port.default}
-                  onCommit={(value) =>
-                    void sendCommands([{ moduleId: node.id, portId: port.id, value }])
-                  }
-                />
               )}
             </div>
           );

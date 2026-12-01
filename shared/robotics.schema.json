@@ -199,6 +199,7 @@
                 "imu",
                 "controller",
                 "expression"
+                ,"script"
               ]
             },
             "limitations": { "type": "array", "items": { "type": "string" } }
@@ -209,7 +210,7 @@
           "required": ["language", "interface"],
           "additionalProperties": false,
           "properties": {
-            "language": { "const": "comet-expression-v1" },
+            "language": { "enum": ["comet-expression-v1", "comet-js-v1"] },
             "interface": { "type": "string" }
           }
         },

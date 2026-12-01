@@ -11,6 +11,8 @@ export interface CarLessonIds {
   motors: string[];
   left: string;
   right: string;
+  wheelGroups: string[];
+  controls: string;
 }
 export function createCarWorkshop(prefix: string = crypto.randomUUID()): {
   scene: SceneDocument;
@@ -24,6 +26,8 @@ export function createCarWorkshop(prefix: string = crypto.randomUUID()): {
     motors: Array.from({ length: 4 }, (_, i) => `${prefix}:motor-${i}`),
     left: `${prefix}:left`,
     right: `${prefix}:right`,
+    wheelGroups: Array.from({ length: 4 }, (_, i) => `${prefix}:wheel-assembly-${i}`),
+    controls: `${prefix}:controls`,
   };
   const scene = createRoboticsProject('My first car bot');
   const root = makeNode('group', ids.root);
@@ -79,8 +83,15 @@ export function applyCarBuildStep(scene: SceneDocument, ids: CarLessonIds, step:
   }
   if (step === 2) {
     ids.wheels.forEach((id, i) => {
+      if (!scene.nodes.some((n) => n.id === ids.wheelGroups[i])) {
+        const group = makeNode('group', ids.wheelGroups[i]);
+        group.name = `${corners[i]} wheel assembly`;
+        group.parentId = ids.root;
+        scene.nodes.push(group);
+      }
       const fresh = !scene.nodes.some((n) => n.id === id);
       const wheel = ensure(scene, ids, id, 'wheel', `${corners[i]} wheel`, locations[i]);
+      wheel.parentId = ids.wheelGroups[i];
       if (fresh) wheel.transform.rotation = [-Math.PI / 2, 0, 0];
     });
     return ids.wheels[0];
@@ -88,6 +99,7 @@ export function applyCarBuildStep(scene: SceneDocument, ids: CarLessonIds, step:
   if (step === 3) {
     ids.axles.forEach((id, i) => {
       const joint = ensure(scene, ids, id, 'continuous', `${corners[i]} axle`, locations[i]);
+      joint.parentId = ids.wheelGroups[i];
       Object.assign(joint.module!.values, {
         parentBody: ids.chassis,
         childBody: ids.wheels[i],
@@ -114,15 +126,23 @@ export function applyCarBuildStep(scene: SceneDocument, ids: CarLessonIds, step:
         locations[i][1],
         0.32,
       ]);
+      motor.parentId = ids.wheelGroups[i];
       Object.assign(motor.module!.values, { joint: ids.axles[i], gain: 1.2, force: 5, limit: 12 });
     });
     return ids.motors[0];
   }
   if (step === 5) {
+    if (!scene.nodes.some((n) => n.id === ids.controls)) {
+      const group = makeNode('group', ids.controls);
+      group.name = 'Control — keyboard drive scripts';
+      group.parentId = ids.root;
+      scene.nodes.push(group);
+    }
     for (const [id, channel, y] of [
       [ids.left, 'left', 0.16],
       [ids.right, 'right', -0.16],
     ] as const) {
+      const fresh = !scene.nodes.some((n) => n.id === id);
       const controller = ensure(
         scene,
         ids,
@@ -134,19 +154,18 @@ export function applyCarBuildStep(scene: SceneDocument, ids: CarLessonIds, step:
       Object.assign(controller.module!.values, {
         body: ids.chassis,
         label: `${channel} drive`,
-        channel,
       });
+      controller.parentId = ids.controls;
+      if (fresh || !controller.module!.script)
+        controller.module!.script = wheelDriveScript(channel);
     }
     ids.motors.forEach((motorId, i) => {
-      scene.robotics!.connections = scene.robotics!.connections.filter(
-        (c) => !(c.to.moduleId === motorId && c.to.portId === 'command'),
-      );
-      scene.robotics!.connections.push({
-        id: `${motorId}:drive`,
-        from: { moduleId: i % 2 === 0 ? ids.left : ids.right, portId: 'output' },
-        to: { moduleId: motorId, portId: 'command' },
-      });
+      const script = scene.nodes.find((n) => n.id === (i % 2 === 0 ? ids.left : ids.right))!.module!
+        .script!;
+      const reference = `${i < 2 ? 'front' : 'rear'}${i % 2 === 0 ? 'Left' : 'Right'}Motor`;
+      script.outputs[reference] = [{ moduleId: motorId, portId: 'command' }];
     });
+    normalizeScriptAssets(scene);
     return ids.motors[0];
   }
   throw new Error('Unknown car building step.');
@@ -180,10 +199,10 @@ export function carBuildStepComplete(
       !!matches(ids.left, 'controller') &&
       !!matches(ids.right, 'controller') &&
       ids.motors.every((id, i) =>
-        scene.robotics?.connections.some(
+        logicalConnections(scene).some(
           (c) =>
             c.from.moduleId === (i % 2 === 0 ? ids.left : ids.right) &&
-            c.from.portId === 'output' &&
+            c.from.portId === `${i < 2 ? 'front' : 'rear'}${i % 2 === 0 ? 'Left' : 'Right'}Motor` &&
             c.to.moduleId === id &&
             c.to.portId === 'command',
         ),
@@ -191,3 +210,5 @@ export function carBuildStepComplete(
     );
   return false;
 }
+import { wheelDriveScript, logicalConnections } from './controllerScripts';
+import { normalizeScriptAssets } from './scriptAssets';

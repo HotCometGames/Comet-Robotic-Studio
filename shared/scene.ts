@@ -4,6 +4,8 @@ import {
   type RoboticsDocument,
   type Value,
 } from './robotics';
+import { migrateControllers } from './controllerMigration';
+import { normalizeScriptAssets, type ScriptAsset } from './scriptAssets';
 /** Canonical document: plain JSON only. No renderer or physics-engine types. Z is up. */
 export type Vec3 = [number, number, number];
 export type Primitive = 'box' | 'sphere' | 'cylinder' | 'plane' | 'group';
@@ -26,6 +28,7 @@ export interface SceneDocument {
   settings: { gravity: Vec3; timestep: number };
   prefabs: Prefab[];
   robotics?: RoboticsDocument;
+  scripts?: ScriptAsset[];
 }
 /** Self-contained, immutable-by-convention subtree snapshot stored with the project. */
 export interface Prefab {
@@ -39,6 +42,7 @@ export interface PhysicsFrame {
   time: number;
   transforms: { id: string; position: Vec3; quaternion: [number, number, number, number] }[];
   readings?: Record<string, Record<string, Value>>;
+  scriptState?: Record<string, Record<string, Value>>;
   joints?: Record<string, { position: number; velocity: number }>;
   diagnostics?: {
     bodies: number;
@@ -84,6 +88,7 @@ export function createScene(name = 'Untitled project'): SceneDocument {
     nodes: [ground, body],
     settings: { gravity: [0, 0, -9.81], timestep: 0.002 },
     prefabs: [],
+    scripts: [],
   };
 }
 const kinds = new Set(['box', 'sphere', 'cylinder', 'plane', 'group']);
@@ -96,7 +101,7 @@ function vec(v: unknown): v is Vec3 {
 /** Validate at all persistence / IPC boundaries; reject cycles and unbounded data. */
 export function parseScene(input: unknown): SceneDocument {
   if (!input || typeof input !== 'object') throw new Error('Project must be a JSON object.');
-  const s = input as SceneDocument;
+  const s = clone(input) as SceneDocument;
   if (s.version !== 1) throw new Error('Unsupported project version (expected 1).');
   if (typeof s.name !== 'string' || !s.name.trim() || s.name.length > 200)
     throw new Error('Invalid project name.');
@@ -110,6 +115,7 @@ export function parseScene(input: unknown): SceneDocument {
     s.settings.timestep > 0.02
   )
     throw new Error('Invalid simulation settings.');
+  migrateControllers(s);
   validateNodes(s.nodes);
   const prefabs = s.prefabs === undefined ? [] : s.prefabs;
   if (!Array.isArray(prefabs) || prefabs.length > 200)
@@ -132,6 +138,7 @@ export function parseScene(input: unknown): SceneDocument {
       throw new Error('Invalid prefab node list.');
     totalNodes += prefab.nodes.length;
     if (totalNodes > 10000) throw new Error('Prefab library exceeds 10000 total objects.');
+    migrateControllers({ ...s, nodes: prefab.nodes, robotics: prefab.robotics });
     validateNodes(prefab.nodes);
     validateRobotics({ ...s, nodes: prefab.nodes, robotics: prefab.robotics });
     const roots = prefab.nodes.filter((n) => n.parentId === null);
@@ -140,6 +147,9 @@ export function parseScene(input: unknown): SceneDocument {
   }
   // Older Phase 1 projects have no prefab library.
   const result = { ...s, prefabs };
+  normalizeScriptAssets(result);
+  for (const prefab of prefabs)
+    validateRobotics({ ...result, nodes: prefab.nodes, robotics: prefab.robotics });
   validateRobotics(result);
   return clone(result);
 }

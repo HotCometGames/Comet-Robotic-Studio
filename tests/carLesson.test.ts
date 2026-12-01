@@ -26,9 +26,9 @@ describe('car bot onboarding recipe', () => {
       expect(scene.nodes).toHaveLength(count);
       expect(parseScene(scene)).toEqual(scene);
     }
-    expect(scene.nodes).toHaveLength(17);
+    expect(scene.nodes).toHaveLength(22);
     expect(scene.robotics!.joints).toHaveLength(4);
-    expect(scene.robotics!.connections).toHaveLength(4);
+    expect(logicalConnections(scene)).toHaveLength(4);
     expect(scene.nodes.find((n) => n.id === ids.chassis)!.module!.values.mass).toBe(3);
   });
   it('rejects out-of-order building and gives separate workshops independent IDs', () => {
@@ -119,7 +119,7 @@ describe('onboarding progress checks and project protection', () => {
       frame: {
         ...frame,
         time: 0.8,
-        readings: { [ids.left]: { input: -4 }, [ids.right]: { input: 4 } },
+        readings: { [ids.left]: { frontLeftMotor: -4 }, [ids.right]: { frontRightMotor: 4 } },
         transforms: [{ ...frame.transforms[0], quaternion: [0, 0, Math.sin(0.1), Math.cos(0.1)] }],
       },
     });
@@ -138,3 +138,4 @@ describe('onboarding progress checks and project protection', () => {
     expect(useCarTutorial.getState().intro).toBe(true);
   });
 });
+import { logicalConnections } from '../shared/controllerScripts';

@@ -13,6 +13,25 @@ import xml.etree.ElementTree as ET
 import jsonschema
 import mujoco
 import numpy as np
+from controller_script import Script, ScriptVM, KEY_CODES
+
+def ports_for(node, definition):
+    attachment = node.get("module", {}).get("script")
+    if not attachment: return definition["ports"]
+    script = Script(attachment["source"])
+    hz = node["module"]["values"].get("updateHz", 100)
+    return [{**p, "updateHz": hz} for p in [*script.inputs.values(), *script.outputs.values()]]
+
+def logical_connections(scene):
+    connections = copy.deepcopy(scene.get("robotics", {}).get("connections", []))
+    for node in scene["nodes"]:
+        script = node.get("module", {}).get("script")
+        if not script: continue
+        for name, source in script["inputs"].items():
+            if source: connections.append({"id": f'{node["id"]}:input:{name}', "from": source, "to": {"moduleId": node["id"], "portId": name}})
+        for name, targets in script["outputs"].items():
+            for target in targets: connections.append({"id": f'{node["id"]}:output:{name}:{target["moduleId"]}:{target["portId"]}', "from": {"moduleId": node["id"], "portId": name}, "to": target})
+    return connections
 
 DATA = Path(__file__).resolve().parent / "data"
 CATALOG = json.loads((DATA / "catalog.json").read_text(encoding="utf-8"))
@@ -102,6 +121,14 @@ def validate(scene, compiling=True):
         values = n["module"]["values"]
         if set(values) != set(d["properties"]) or any(not property_valid(p, values[k]) for k, p in d["properties"].items()):
             raise ValueError(f'{n["name"]}: invalid module properties')
+        if n["module"].get("script"):
+            attachment = n["module"]["script"]
+            if d["simulation"]["kind"] != "controller" or attachment.get("language") != "comet-js-v1":
+                raise ValueError("Only computing modules support controller scripts")
+            compiled_script = Script(attachment["source"])
+            ScriptVM(compiled_script, attachment)
+            if set(attachment["inputs"]) != set(compiled_script.inputs) or set(attachment["outputs"]) != set(compiled_script.outputs) or any(not isinstance(v,list) for v in attachment["outputs"].values()):
+                raise ValueError("Script reference declarations/configuration mismatch")
         for key, prop in d["properties"].items():
             value = values[key]
             if prop["type"] != "reference" or not value:
@@ -131,12 +158,12 @@ def validate(scene, compiling=True):
             seen.add(current)
             current = incoming[current]
     occupied = set()
-    for connection in r["connections"]:
+    for connection in logical_connections(scene):
         ports = []
         for endpoint in (connection["from"], connection["to"]):
             n = nodes.get(endpoint["moduleId"])
             d = definition(n) if n else None
-            p = next((p for p in d["ports"] if p["id"] == endpoint["portId"]), None) if d else None
+            p = next((p for p in ports_for(n,d) if p["id"] == endpoint["portId"]), None) if d else None
             if p is None:
                 raise ValueError("Logical port does not exist")
             ports.append(p)
@@ -197,6 +224,8 @@ def expression(source):
 
 def compile_robot(scene, local_matrix, numbers):
     r, defs = validate(scene)
+    r = copy.deepcopy(r)
+    r["connections"] = logical_connections(scene)
     nodes = {n["id"]: n for n in scene["nodes"]}
     matrices, visible = {}, {}
     def world(n):
@@ -338,6 +367,7 @@ def compile_robot(scene, local_matrix, numbers):
                     sensor_names[key][port] = name
         elif d["simulation"]["kind"] == "controller":
             if impl == "expression": expressions[key] = expression(v["expression"])
+            if n["module"].get("script"): expressions[key] = Script(n["module"]["script"]["source"])
             if v.get("body"): mounted(n, v["body"])
             warnings.extend(f'{n["name"]}: {text}' for text in d["simulation"]["limitations"])
         else: raise ValueError(f"Unsupported simulation implementation: {impl}")
@@ -361,17 +391,33 @@ class RobotRuntime:
 
     def definition(self, key):
         return self.meta["definitions"][self.meta["nodes"][key]["module"]["definitionId"]]
+    def ports(self, key):
+        return self.port_cache[key]
 
     def reset(self):
         mujoco.mj_resetData(self.model, self.data)
         self.signals, self.overrides, self.last_sample = {}, {}, {}
         self.last_route, self.last_controller = {}, {}
+        self.down, self.presses, self.releases, self.vms, self.port_cache = set(), {}, {}, {}, {}
         for key, n in self.meta["nodes"].items():
             if "module" in n and self.meta["visible"][key]:
-                self.signals[key] = {p["id"]: copy.deepcopy(p["default"]) for p in self.definition(key)["ports"]}
+                self.port_cache[key] = ports_for(n,self.definition(key))
+                self.signals[key] = {p["id"]: copy.deepcopy(p["default"]) for p in self.ports(key)}
+                if n["module"].get("script"): self.vms[key] = ScriptVM(self.meta["expressions"][key], n["module"]["script"])
         mujoco.mj_forward(self.model, self.data)
         self.sample(True)
+        for key, vm in self.vms.items():
+            self.signals[key].update(vm.run("start",self.signals[key],0,0,self.down,self.presses,self.releases))
         return self.frame()
+    def keyboard(self, codes):
+        if not isinstance(codes,list) or len(codes)>64 or len(set(codes)) != len(codes) or any(code not in KEY_CODES for code in codes):
+            raise ValueError("Invalid keyboard state")
+        fresh=set(codes)
+        for code in fresh-self.down: self.presses[code]=self.presses.get(code,0)+1
+        for code in self.down-fresh: self.releases[code]=self.releases.get(code,0)+1
+        self.down=fresh
+        for key in self.vms: self.last_controller.pop(key,None)
+        return {"keys":sorted(self.down)}
 
     def sample(self, force=False):
         for key, ports in self.sensor_ids.items():
@@ -399,7 +445,7 @@ class RobotRuntime:
         for command in commands:
             key, port_id, value = command["moduleId"], command["portId"], command["value"]
             if key not in self.signals: raise ValueError("Unknown live module")
-            port = next((p for p in self.definition(key)["ports"] if p["id"] == port_id and p["direction"] == "input"), None)
+            port = next((p for p in self.ports(key) if p["id"] == port_id and p["direction"] == "input"), None)
             if not port or not port_valid(port, value): raise ValueError("Invalid input command type, shape or range")
             if any(c["to"] == {"moduleId": key, "portId": port_id} for c in self.meta["robotics"]["connections"]):
                 raise ValueError("Input is connected; command its upstream controller instead")
@@ -415,8 +461,8 @@ class RobotRuntime:
                 continue
             if source["moduleId"] in self.signals and target["moduleId"] in self.signals:
                 value = self.signals[source["moduleId"]][source["portId"]]
-                port = next(p for p in self.definition(target["moduleId"])["ports"] if p["id"] == target["portId"])
-                output = next(p for p in self.definition(source["moduleId"])["ports"] if p["id"] == source["portId"])
+                port = next(p for p in self.ports(target["moduleId"]) if p["id"] == target["portId"])
+                output = next(p for p in self.ports(source["moduleId"]) if p["id"] == source["portId"])
                 period = max(1 / port["updateHz"], 1 / output["updateHz"])
                 if not force and self.data.time - self.last_route.get(c["id"], -math.inf) < period - 1e-10:
                     continue
@@ -433,6 +479,27 @@ class RobotRuntime:
         for key in self.signals:
             definition = self.definition(key)
             if definition["simulation"]["kind"] != "controller": continue
+            if key in self.vms:
+                hz = self.meta["nodes"][key]["module"]["values"].get("updateHz",100)
+                previous = self.last_controller.get(key, -math.inf)
+                if not force and self.data.time-previous < 1/hz-1e-10: continue
+                enabled = self.meta["nodes"][key]["module"]["values"].get("enabled",True)
+                try:
+                    changes = self.vms[key].run("update",self.signals[key],float(self.data.time),1/hz if not math.isfinite(previous) else max(0,float(self.data.time)-previous),self.down,self.presses,self.releases) if enabled else {p["id"]:copy.deepcopy(p["default"]) for p in self.ports(key) if p["direction"]=="output"}
+                    # Validate receiver ranges before a physics step is allowed.
+                    for c in self.meta["robotics"]["connections"]:
+                        if c["from"]["moduleId"] == key and c["from"]["portId"] in changes:
+                            p=next(p for p in self.ports(c["to"]["moduleId"]) if p["id"]==c["to"]["portId"])
+                            if not port_valid(p,changes[c["from"]["portId"]]): raise ValueError("Output exceeded the receiving input range")
+                    updates[key] = changes
+                except Exception as error:
+                    for module_id,vm in self.vms.items():
+                        for name,p in vm.script.outputs.items(): self.signals[module_id][name]=copy.deepcopy(p["default"])
+                    self.data.ctrl[:]=0
+                    raise ValueError(f'{self.meta["nodes"][key]["name"]}: {error}') from None
+                self.last_controller[key]=float(self.data.time)
+                continue
+            if definition["simulation"]["implementation"] == "script": continue
             output = next(p for p in definition["ports"] if p["id"] == "output")
             if not force and self.data.time - self.last_controller.get(key, -math.inf) < 1 / output["updateHz"] - 1e-10:
                 continue
@@ -452,7 +519,9 @@ class RobotRuntime:
             if not port_valid(output, result): raise ValueError("Controller output is incompatible with its port")
             updates[key] = result
             self.last_controller[key] = float(self.data.time)
-        for key, result in updates.items(): self.signals[key]["output"] = result
+        for key, result in updates.items():
+            if key in self.vms: self.signals[key].update(result)
+            else: self.signals[key]["output"] = result
         self.route(actuator_phase=True, force=force)
         for key, idx in self.actuator_ids.items():
             limit = self.meta["nodes"][key]["module"]["values"]["limit"]
@@ -483,4 +552,5 @@ class RobotRuntime:
             transforms.append({"id": key, "position": pose[:3, 3].tolist(), "quaternion": q[[1, 2, 3, 0]].tolist()})
         joints = {key: {"position": float(self.data.qpos[self.model.jnt_qposadr[idx]]), "velocity": float(self.data.qvel[self.model.jnt_dofadr[idx]])} for key, idx in self.joint_ids.items()}
         return {"time": float(self.data.time), "transforms": transforms, "readings": copy.deepcopy(self.signals), "joints": joints,
+                "scriptState": {key:copy.deepcopy(vm.memory) for key,vm in self.vms.items()},
                 "diagnostics": {"bodies": len(self.body_ids), "joints": len(self.joint_ids), "actuators": len(self.actuator_ids), "sensors": len(self.sensor_ids), "warnings": self.meta["warnings"]}}

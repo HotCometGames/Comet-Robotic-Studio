@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { useEditor, isDirty } from './store';
 import { stop } from './simulation';
+import { logicalConnections } from '../shared/controllerScripts';
 import {
   applyCarBuildStep,
   carBuildStepComplete,
@@ -49,11 +50,11 @@ export const CAR_LESSON = [
     action: 'Add wheel motors',
   },
   {
-    title: 'Wire the drive signals',
+    title: 'Script the drive signals',
     eyebrow: 'LOGICAL CONNECTIONS',
-    body: 'One controller drives both left motors; another drives both right motors. Each controller’s output connects to a motor’s command input.',
+    body: 'Each controller has a named script asset declaring speed, front/rear motor references, and W/A/S/D keys. Conditions in update(dt) decide what speed to send. Wheel assemblies group each wheel, axle and motor.',
     task: 'Add two controllers and connect their outputs.',
-    tip: 'Inspect a motor’s Logical ports → Connection command to see the wire. This is logical wiring, separate from physical joints.',
+    tip: 'A motor shows its input source read-only. Select its controller to bind references, or open the .js asset in VS Code. Project assets contains both named drive files and reusable prefab assemblies.',
     action: 'Connect drive controllers',
   },
   {
@@ -73,16 +74,16 @@ export const CAR_LESSON = [
   {
     title: 'Take your first drive',
     eyebrow: 'LIVE CONTROL',
-    body: 'Find DRIVE in the robotics toolbar and click Forward. It sends the same positive speed to the left and right controllers.',
+    body: 'Click Enable keyboard controls in the robotics toolbar, then hold W. The scripts read that key and call their motor output references.',
     task: 'Drive the simulated car forward at least 0.15 m.',
-    tip: 'If paused, click Run again. You can change Drive speed or use Brake. The checkpoint watches the chassis move, not just the button press.',
+    tip: 'Release W to stop commanding motion. Keyboard capture releases on pause, focus loss or text editing. Speed is a script variable in each controller.',
   },
   {
     title: 'Try a turn',
     eyebrow: 'DIFFERENTIAL STEERING',
     body: 'This simple bot turns by driving the wheels on opposite sides at different speeds. No steering rack is needed.',
-    task: 'Click Left or Right in DRIVE and let the car rotate.',
-    tip: 'A turn is complete only after the car actually changes heading. Click Brake when you are happy with it.',
+    task: 'Hold A or D with keyboard controls enabled and let the car rotate.',
+    tip: 'A turn is complete only after the car actually changes heading. Release the key when you are happy with it.',
   },
   {
     title: 'Save a reusable car',
@@ -136,9 +137,11 @@ export async function startCarTutorial() {
   useCarTutorial.setState({ busy: true });
   try {
     if (isDirty() && !(await window.studio.confirmDiscard())) return;
-    await stop();
     const { scene, ids } = createCarWorkshop();
-    useEditor.getState().load(scene, null);
+    const path = await window.studio.saveProject(scene, null);
+    if (!path) return;
+    await stop();
+    useEditor.getState().load(scene, path);
     useEditor.getState().select(ids.root);
     useCarTutorial.setState({
       visible: true,
@@ -209,7 +212,7 @@ export function carTutorialCheckpoint(): boolean {
     (p) =>
       p.rootId === ids.root &&
       p.robotics?.joints.length === 4 &&
-      p.robotics.connections.length === 4,
+      logicalConnections({ ...s.scene, nodes: p.nodes, robotics: p.robotics }).length === 4,
   );
   if (t.step === 10) return s.status === 'editing' && !!prefab;
   return s.status === 'editing' && !!prefab && !!s.path && !isDirty();
@@ -238,8 +241,8 @@ export function observeCarTutorial() {
   if (t.step === 8 && !t.driveDone && pose.position[0] - t.driveOrigin >= 0.15)
     useCarTutorial.setState({ driveDone: true });
   if (t.step === 9 && !t.turnDone) {
-    const left = s.frame.readings?.[t.ids.left]?.input,
-      right = s.frame.readings?.[t.ids.right]?.input;
+    const left = s.frame.readings?.[t.ids.left]?.frontLeftMotor,
+      right = s.frame.readings?.[t.ids.right]?.frontRightMotor;
     const delta = carYaw(pose.quaternion) - t.turnOrigin;
     if (
       typeof left === 'number' &&

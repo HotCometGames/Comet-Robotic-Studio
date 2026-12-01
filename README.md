@@ -1,4 +1,6 @@
-# Comet Robotic Studio — Phase 2
+# Comet Robotic Studio — Phase 3
+
+Current version: **0.3.2** — `release.phase.adjustment`: `0` means unreleased, `3` is the current phase, and the final number tracks fixes/adjustments within the phase. See [AGENTS.md](AGENTS.md) for the versioning rule.
 
 A local-first Electron desktop studio built with React, TypeScript, Three.js and a real headless MuJoCo worker. No cloud services, browser server, or account are needed to run the production application.
 
@@ -6,9 +8,26 @@ The original repository contained only an empty `CometRoboticStudio.MD`; this im
 
 Phase 2 adds a modular robotics framework, articulated MuJoCo models, simulated actuators/sensors, typed connections, attachment snapping and portable robot assets. See the [Phase 2 development report](docs/phase2-report.md) for architecture, supported behavior, validation and limitations.
 
+## Project hub
+
+The application starts in the **Project hub**. Create a new project or reopen one from your local project list. **Open existing project** adds older `.comet` projects to the list without scanning your Documents folder.
+
+**New project** opens a dedicated creation screen with **Blank project**, **Empty robotics project**, **Modular rover**, and **Car bot** starters. Choose a name and parent location, then create. Before the editor opens, Studio writes:
+
+```text
+<location>/<project-name>/
+  <project-name>.comet
+  Scripts/
+    ...template scripts, when applicable
+```
+
+The folder exists immediately, even for blank projects—opening a script is no longer required to establish the project. **Save as…** also places new copies inside their own project folders. Existing folders are never overwritten: if the name is already taken in that location, Studio creates `Name(1)`, then `Name(2)`, and so on, and renames the project document to match.
+
+Return through **Project hub** in the editor or **File → Project hub**. Unsaved changes require confirmation before leaving. The list persists across restarts. The trash button deletes the project from disk: Studio asks for confirmation first, then removes the project folder (its `.comet` document and `Scripts`). Missing projects are marked as unavailable. This hub is local-only and does not require an account.
+
 ## First time? Build a car bot
 
-Click **Build a car bot** in the robotics toolbar to start the interactive onboarding lesson.
+Create or open a project from the hub, then click **Build a car bot** in the robotics toolbar to start the interactive onboarding lesson. Starting a fresh lesson asks where to save its own project folder before replacing the current workspace.
 
 The 12-checkpoint guide creates a real simulation project and teaches:
 
@@ -29,24 +48,24 @@ A completed example is also generated at `examples/primitive-car.comet`. This on
 ## Modular rover demonstration
 
 1. Launch the application using the instructions below.
-2. Click **Rover demo** in the robotics toolbar, or open `examples/modular-rover.comet`.
-3. Click **Run**. Use **Forward**, **Reverse**, **Left**, **Right** and **Brake**. Drive speed is in rad/s at the wheel joints.
-4. Select **Distance sensor**, **IMU**, **Joint position sensor** or **Joint velocity sensor**. Scroll to **Logical ports** in the inspector for live readings. Motors/controllers also expose commands and measured values.
+2. In the hub, choose **New project → Modular rover**, choose a name/location and create. You can also open `examples/modular-rover.comet` as an existing project.
+3. Click **Run**, then **Enable keyboard controls**. Hold **W/S** to drive and **A/D** to turn; release to stop. These keys are declared in the demo’s scripts, not built-in drive channels.
+4. Expand **Sensors — distance, IMU and encoders** and select a named sensor. Scroll to **Logical ports** for live readings. Wheel assemblies group each corner’s wheel, axle and motor. Motor input sources are read-only; select the source controller to edit its references.
 5. **Pause**, **Step**, **Reset simulation** and **Stop** are functional. Reset clears live commands and restores the compiled initial state; Stop restores the authored scene.
-6. Stop, select the **Rover** assembly and **Export selection** to save a `.cometasset`. Choose **New robotics project**, then **Import asset** to insert it with fresh IDs. Importing again creates an independent second robot.
+6. Stop, select the **Rover** assembly and **Export selection** to save a `.cometasset`. Return to the hub and create an **Empty robotics project**, then **Import asset** to insert it with fresh IDs. Importing again creates an independent second robot.
 
 The example uses the same public module definitions, factories and compiler as user-built robots, not special rover physics. Its initial range reading is about 3.07 m. Core physics runs headlessly on the CPU without CUDA or an NVIDIA GPU.
 
 ## Assemble a robot
 
-- Choose **New robotics project** and **Robotics modules** in the asset browser. The 18 definitions span structural, joint, actuator, sensor and computing categories.
+- Create an **Empty robotics project** from the hub, then choose **Robotics modules** in the asset browser. The 18 definitions span structural, joint, actuator, sensor and computing categories.
 - Drag a module into the viewport (Z=0.5 m placement plane) or onto a hierarchy item; clicking also instantiates it. Use assemblies to organize complete robots.
 - Parenting preserves world size/pose but is **not** a weld. Add a joint module, select **Physical parent body** and **Physical child body**, then **Apply physical joint**. Configure axis, limits and damping. Assign the resulting joint to a motor/servo.
 - Toggle **Attachments** to display mount frames. Move near a compatible point and release the gizmo to snap within 0.2 m, or use **Snap & attach** in the inspector. The optional fixed-joint checkbox adds a physical weld between body modules; leave it off when preparing a wheel for a rotational joint.
 - Module fields are schema-generated and validated. Dimensions are comma-separated metre vectors; sensor orientation is the ordinary XYZ transform rotation.
 - Under **Logical ports**, choose a compatible output for each input. Types, shapes, directions and explicit units are checked. Inputs have one source; outputs may fan out. There is no implicit unit conversion.
-- During simulation, unconnected inputs expose validated **Command** fields. Connected inputs are driven upstream. Generic controllers perform affine scalar/array processing or boolean passthrough; script controllers use bounded scalar expressions, not arbitrary code execution.
-- Drag a robot into **Project prefabs** to retain nodes and their internal physical/logical graph in the project. **Export selection / Import asset** supports cross-project reuse. **Export definition** on a module exports its reusable definition; custom imported definitions appear in the module library.
+- Dropping a computing module into the hierarchy opens a filename popup; confirm to create the object and its `.js` asset together. **Project assets** shows script icons with filenames underneath, alongside prefabs. Click a script to open its project and file in your chosen editor. An **Open with** popup lists detected installed apps with icons and remembers your selection across sessions; change it under **File → Choose code editor…**. Sources live in `<project-name>/Scripts/`, and the editor opens only that project folder—not Documents or another broad parent. See [controller scripting](docs/controller-scripting.md).
+- Drag a robot into **Project assets** to retain a prefab of its nodes and internal physical/logical graph alongside the project’s scripts. **Export selection / Import asset** supports cross-project reuse. **Export definition** on a module exports its reusable definition; custom imported definitions appear in the module library.
 - Exports with external body/joint references are rejected: export the containing robot assembly instead. Conflicting definition IDs never overwrite project data.
 
 ## Launch on Windows
@@ -102,7 +121,7 @@ The override takes precedence even in packaged builds. If physics is missing, th
 - **Transform tools**: `W` move, `E` rotate, `R` scale; drag the colored gizmo handles. Move/rotation use world axes; scaling uses local axes. A gizmo drag is one undo transaction. Toggle the magnet for 0.25 m / 15° / 0.1 scale snapping.
 - **Inspector**: rename objects, edit local position, Euler XYZ rotation (displayed in degrees), scale, material, visibility, parent object, motion, mass and friction. Numeric edits commit on blur or Enter. Reparenting preserves **world** size, position and rotation by recalculating local values.
 - **Hierarchy**: any scene object can be a parent. Parenting, switching parents and unparenting preserve world-space size, dimensions and pose, including its subtree. Local scale is compensated once; subsequent parent scaling still affects children normally. Parenting alone is not a weld: physical joints are configured separately. Deselect to edit the project name.
-- **Project prefabs**: drag a hierarchy object anywhere into the asset browser to save a snapshot of it and all descendants. The scene objects are kept. The browser switches to **Project prefabs**; click a card to instantiate a fresh, independent copy with new IDs (inside the selected assembly, or at scene root otherwise). Rename a prefab below its preview, or delete it with its trash button. Existing instances are unaffected by library changes.
+- **Project assets**: contains scripts and prefab assemblies. Drag a hierarchy object anywhere into the asset browser to save a prefab snapshot of it and all descendants. The scene objects are kept. The browser switches to **Project assets**; click a prefab card to instantiate a fresh, independent copy with new IDs (inside the selected assembly, or at scene root otherwise). Rename a prefab below its preview, or delete it with its trash button. Existing instances are unaffected by library changes.
 - **Prefab persistence**: snapshots are embedded in `.comet` projects and participate in history and dirty-state tracking. Save the project to persist them. Legacy primitive prefabs retain local root transforms. Robotics prefabs preserve the extracted root's world pose and include internal definitions, joints, connections and bindings. Both detach the root from its old parent. Use `.cometasset` export/import for cross-project reuse; instances are not live-linked.
 - **Resize**: drag the separators beside the explorer/inspector or above the asset browser.
 - **History**: Ctrl+Z undo, Ctrl+Shift+Z redo, Ctrl+D duplicate, Delete remove. History covers structural/property edits, is capped at 100 snapshots, and is not persisted. Keyboard shortcuts do not override text input.

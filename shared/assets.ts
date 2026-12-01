@@ -1,5 +1,6 @@
 import { clone, descendantIds, parseScene, type SceneDocument, type SceneNode } from './scene';
 import { definitionFor, definitions, emptyRobotics, type RoboticsDocument } from './robotics';
+import { uniqueScriptName } from './scriptAssets';
 
 export interface RobotAsset {
   format: 'comet-asset';
@@ -21,6 +22,18 @@ export function subsetRobotics(scene: SceneDocument, ids: Set<string>): Robotics
   const jointsIds = new Set(joints.map((j) => j.id));
   for (const n of scene.nodes.filter((n) => ids.has(n.id) && n.module)) {
     const def = definitionFor(scene, n)!;
+    if (n.module!.script) {
+      const s = n.module!.script;
+      if (
+        [
+          ...Object.values(s.inputs).filter((e) => e !== null),
+          ...Object.values(s.outputs).flat(),
+        ].some((e) => !ids.has(e!.moduleId))
+      )
+        throw new Error(
+          `Asset has an external script reference from ${n.name}. Save the containing robot assembly instead.`,
+        );
+    }
     for (const [key, p] of Object.entries(def.properties)) {
       const value = String(n.module!.values[key] || '');
       if (!value) continue;
@@ -54,6 +67,8 @@ export function exportRobotAsset(scene: SceneDocument, rootId: string): RobotAss
   nodes.find((n) => n.id === rootId)!.parentId = null;
   const robotics = subsetRobotics(scene, ids);
   const data: SceneDocument = { ...clone(scene), nodes, prefabs: [], robotics };
+  const usedScripts = new Set(nodes.map((n) => n.module?.script?.assetId));
+  data.scripts = data.scripts?.filter((a) => usedScripts.has(a.id));
   parseScene(data);
   return {
     format: 'comet-asset',
@@ -91,13 +106,23 @@ export function parseRobotAsset(input: unknown): RobotAsset {
   )
     throw new Error('Invalid Comet robotics asset.');
   const scene = parseScene(a.scene);
+  const dependencies = a.dependencies.map((dep) => {
+    if (
+      dep &&
+      ['comet.controller', 'comet.expression'].includes(dep.id) &&
+      dep.version === '1.0.0' &&
+      scene.robotics?.definitions.some((d) => d.id === dep.id && d.version === '2.0.0')
+    )
+      return { ...dep, version: '2.0.0' };
+    return dep;
+  });
   if (
     a.rootIds.length !== new Set(a.rootIds).size ||
     a.rootIds.some((id) => !scene.nodes.some((n) => n.id === id && n.parentId === null)) ||
     scene.nodes.filter((n) => n.parentId === null).length !== a.rootIds.length
   )
     throw new Error('Asset roots do not match the payload.');
-  for (const dep of a.dependencies)
+  for (const dep of dependencies)
     if (
       !dep ||
       typeof dep.id !== 'string' ||
@@ -106,9 +131,9 @@ export function parseRobotAsset(input: unknown): RobotAsset {
     )
       throw new Error('Missing asset dependency.');
   for (const d of scene.robotics?.definitions ?? [])
-    if (!a.dependencies.some((dep) => dep.id === d.id && dep.version === d.version))
+    if (!dependencies.some((dep) => dep.id === d.id && dep.version === d.version))
       throw new Error('Unlisted asset dependency.');
-  return clone({ ...a, scene });
+  return clone({ ...a, scene, dependencies });
 }
 /** IDs for nodes, joints and all relationship endpoints are remapped as one transaction. */
 export function remapRobotics(
@@ -126,6 +151,17 @@ export function remapRobotics(
     const old = n.id;
     n.id = mapping.get(old)!;
     n.parentId = n.parentId && mapping.has(n.parentId) ? mapping.get(n.parentId)! : null;
+    if (n.module?.script) {
+      const s = n.module.script;
+      for (const endpoint of [
+        ...Object.values(s.inputs).filter((e) => e !== null),
+        ...Object.values(s.outputs).flat(),
+      ]) {
+        if (!mapping.has(endpoint!.moduleId))
+          throw new Error('Cannot remap an external script reference.');
+        endpoint!.moduleId = mapping.get(endpoint!.moduleId)!;
+      }
+    }
     if (n.module)
       for (const [key, p] of Object.entries(defMap.get(n.module.definitionId)?.properties ?? {})) {
         const value = String(n.module.values[key] ?? '');
@@ -180,6 +216,20 @@ export function mergeRobotics(scene: SceneDocument, incoming: RoboticsDocument) 
 export function importRobotAsset(scene: SceneDocument, input: unknown) {
   const asset = parseRobotAsset(input);
   const working = clone(scene);
+  working.scripts ??= [];
+  for (const source of asset.scene.scripts ?? []) {
+    const existing = working.scripts.find((a) => a.id === source.id);
+    if (existing && existing.source === source.source) continue;
+    const copy = {
+      ...source,
+      id: existing ? crypto.randomUUID() : source.id,
+      name: uniqueScriptName(working, source.name),
+    };
+    working.scripts.push(copy);
+    if (copy.id !== source.id)
+      for (const n of asset.scene.nodes)
+        if (n.module?.script?.assetId === source.id) n.module.script.assetId = copy.id;
+  }
   const mapping = new Map(asset.scene.nodes.map((n) => [n.id, crypto.randomUUID()]));
   const remapped = remapRobotics(
     asset.scene.nodes,

@@ -204,6 +204,10 @@ def serve():
                 if simulation.robot is None:
                     raise ValueError("Compile a modular robot before sending commands")
                 result = simulation.robot.commands(params["commands"])
+            elif method == "keyboard":
+                if simulation.robot is None:
+                    raise ValueError("Compile a modular robot before sending keyboard state")
+                result = simulation.robot.keyboard(params["codes"])
             else:
                 raise ValueError("Unknown RPC method")
             response = {"id": request["id"], "result": result}

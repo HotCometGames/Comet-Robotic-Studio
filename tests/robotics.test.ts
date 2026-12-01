@@ -20,6 +20,11 @@ import {
   updateModule,
 } from '../src/robotActions';
 import { Vector3 } from 'three';
+import {
+  compileControllerScript,
+  drivingScript,
+  logicalConnections,
+} from '../shared/controllerScripts';
 
 describe('module definitions and instances', () => {
   it('validates every functional default definition', () => {
@@ -54,9 +59,7 @@ describe('module definitions and instances', () => {
   });
 });
 describe('typed logical ports and graph validation', () => {
-  const output = BUILTINS.find((d) => d.id === 'comet.controller')!.ports.find(
-    (p) => p.id === 'output',
-  )!;
+  const output = compileControllerScript(drivingScript('left').source).outputs[0];
   const input = BUILTINS.find((d) => d.id === 'comet.motor')!.ports[0];
   it('validates direction, dimensionality, data type and explicit units', () => {
     expect(compatiblePorts(output, input)).toBe(true);
@@ -82,10 +85,9 @@ describe('typed logical ports and graph validation', () => {
   });
   it('rejects reversed or multiple-source connections', () => {
     const scene = createRoverProject();
-    scene.robotics!.connections.push(clone(scene.robotics!.connections[0]));
+    scene.robotics!.connections.push(clone(logicalConnections(scene)[0]));
     scene.robotics!.connections.at(-1)!.id = 'second';
     expect(() => parseScene(scene)).toThrow('one source');
-    scene.robotics!.connections.pop();
     const c = scene.robotics!.connections[0];
     [c.from, c.to] = [c.to, c.from];
     expect(() => parseScene(scene)).toThrow('Incompatible logical');
@@ -113,7 +115,7 @@ describe('portable robotics assets', () => {
     expect(first[0]).not.toBe(second[0]);
     expect(new Set(target.nodes.map((n) => n.id)).size).toBe(target.nodes.length);
     expect(target.robotics!.joints).toHaveLength(8);
-    expect(target.robotics!.connections).toHaveLength(8);
+    expect(logicalConnections(target)).toHaveLength(8);
     expect(target.nodes.filter((n) => n.id === 'ground')).toHaveLength(1);
     expect(() => parseScene(target)).not.toThrow();
     expect(
@@ -166,7 +168,7 @@ describe('portable robotics assets', () => {
     useEditor.getState().select(null);
     useEditor.getState().instantiatePrefab(id);
     expect(useEditor.getState().scene.robotics!.joints).toHaveLength(12);
-    expect(useEditor.getState().scene.robotics!.connections).toHaveLength(12);
+    expect(logicalConnections(useEditor.getState().scene)).toHaveLength(12);
     expect(() => parseScene(useEditor.getState().scene)).not.toThrow();
   });
 });

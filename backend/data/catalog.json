@@ -1603,8 +1603,8 @@
     "id": "comet.controller",
     "name": "Generic computing controller",
     "category": "computing",
-    "description": "Sampled affine controller: output = input × gain + offset; booleans pass through.",
-    "version": "1.0.0",
+    "description": "Script-driven computing module. All variables, references and controls are declared in its attached script.",
+    "version": "2.0.0",
     "visual": {
       "primitive": "box",
       "color": "#a991d5"
@@ -1631,31 +1631,13 @@
         "type": "text",
         "default": "Controller"
       },
-      "channel": {
-        "label": "Drive channel",
-        "type": "enum",
-        "default": "general",
-        "options": [
-          "general",
-          "left",
-          "right"
-        ]
-      },
-      "gain": {
-        "label": "Gain",
+      "updateHz": {
+        "label": "Script update frequency",
         "type": "number",
-        "default": 1,
-        "min": -100,
-        "max": 100,
-        "unit": ""
-      },
-      "offset": {
-        "label": "Offset",
-        "type": "number",
-        "default": 0,
-        "min": -100,
-        "max": 100,
-        "unit": ""
+        "default": 100,
+        "min": 1,
+        "max": 1000,
+        "unit": "Hz"
       }
     },
     "attachments": [
@@ -1677,164 +1659,100 @@
         ]
       }
     ],
-    "ports": [
-      {
-        "id": "input",
-        "name": "input",
-        "direction": "input",
-        "dataType": "float",
-        "shape": [],
-        "unit": "",
-        "default": 0,
-        "updateHz": 100,
-        "min": -100,
-        "max": 100
-      },
-      {
-        "id": "output",
-        "name": "output",
-        "direction": "output",
-        "dataType": "float",
-        "shape": [],
-        "unit": "",
-        "default": 0,
-        "updateHz": 100
-      }
-    ],
+    "ports": [],
     "simulation": {
       "kind": "controller",
-      "implementation": "controller",
+      "implementation": "script",
       "limitations": [
-        "Massless simulation component; enclosure mass belongs to its structural body."
-      ]
-    },
-    "capabilities": [
-      "controller"
-    ]
-  },
-  {
-    "id": "comet.expression",
-    "name": "Script-based controller",
-    "category": "computing",
-    "description": "Sampled scalar expression controller with a bounded arithmetic interpreter.",
-    "version": "1.0.0",
-    "visual": {
-      "primitive": "box",
-      "color": "#a991d5"
-    },
-    "physical": {
-      "mass": 0,
-      "friction": 0,
-      "collision": "none"
-    },
-    "properties": {
-      "body": {
-        "label": "Mounted body (optional)",
-        "type": "reference",
-        "default": "",
-        "reference": "body"
-      },
-      "enabled": {
-        "label": "Enabled",
-        "type": "boolean",
-        "default": true
-      },
-      "label": {
-        "label": "Label",
-        "type": "text",
-        "default": "Controller"
-      },
-      "channel": {
-        "label": "Drive channel",
-        "type": "enum",
-        "default": "general",
-        "options": [
-          "general",
-          "left",
-          "right"
-        ]
-      },
-      "gain": {
-        "label": "Gain",
-        "type": "number",
-        "default": 1,
-        "min": -100,
-        "max": 100,
-        "unit": ""
-      },
-      "offset": {
-        "label": "Offset",
-        "type": "number",
-        "default": 0,
-        "min": -100,
-        "max": 100,
-        "unit": ""
-      },
-      "expression": {
-        "label": "Expression",
-        "type": "text",
-        "default": "input * gain + offset",
-        "description": "Allowed: input, gain, offset, time, pi; arithmetic, sin/cos/abs/min/max/clamp. No Python execution."
-      }
-    },
-    "attachments": [
-      {
-        "id": "mount",
-        "position": [
-          0,
-          0,
-          0
-        ],
-        "rotation": [
-          0,
-          0,
-          0
-        ],
-        "type": "mount",
-        "accepts": [
-          "mount"
-        ]
-      }
-    ],
-    "ports": [
-      {
-        "id": "input",
-        "name": "input",
-        "direction": "input",
-        "dataType": "float",
-        "shape": [],
-        "unit": "",
-        "default": 0,
-        "updateHz": 100,
-        "min": -100,
-        "max": 100
-      },
-      {
-        "id": "output",
-        "name": "output",
-        "direction": "output",
-        "dataType": "float",
-        "shape": [],
-        "unit": "",
-        "default": 0,
-        "updateHz": 100
-      }
-    ],
-    "simulation": {
-      "kind": "controller",
-      "implementation": "expression",
-      "limitations": [
-        "Restricted scalar expression language, not arbitrary Python or JavaScript.",
+        "Attach a script to define variables, I/O references and keyboard bindings. Bounded JavaScript-style lifecycle; no imports, loops or arbitrary system access.",
         "Massless simulation component; enclosure mass belongs to its structural body."
       ]
     },
     "capabilities": [
       "controller",
-      "expression"
+      "script"
     ],
     "scripting": {
-      "language": "comet-expression-v1",
-      "interface": "output = expression(input, gain, offset, time)"
+      "language": "comet-js-v1",
+      "interface": "function start(); function update(dt); variable(), state(), input(), output(), key()"
+    }
+  },
+  {
+    "id": "comet.expression",
+    "name": "Script-based controller",
+    "category": "computing",
+    "description": "Script-driven computing module. All variables, references and controls are declared in its attached script.",
+    "version": "2.0.0",
+    "visual": {
+      "primitive": "box",
+      "color": "#a991d5"
+    },
+    "physical": {
+      "mass": 0,
+      "friction": 0,
+      "collision": "none"
+    },
+    "properties": {
+      "body": {
+        "label": "Mounted body (optional)",
+        "type": "reference",
+        "default": "",
+        "reference": "body"
+      },
+      "enabled": {
+        "label": "Enabled",
+        "type": "boolean",
+        "default": true
+      },
+      "label": {
+        "label": "Label",
+        "type": "text",
+        "default": "Controller"
+      },
+      "updateHz": {
+        "label": "Script update frequency",
+        "type": "number",
+        "default": 100,
+        "min": 1,
+        "max": 1000,
+        "unit": "Hz"
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [],
+    "simulation": {
+      "kind": "controller",
+      "implementation": "script",
+      "limitations": [
+        "Attach a script to define variables, I/O references and keyboard bindings. Bounded JavaScript-style lifecycle; no imports, loops or arbitrary system access.",
+        "Massless simulation component; enclosure mass belongs to its structural body."
+      ]
+    },
+    "capabilities": [
+      "controller",
+      "script"
+    ],
+    "scripting": {
+      "language": "comet-js-v1",
+      "interface": "function start(); function update(dt); variable(), state(), input(), output(), key()"
     }
   }
 ]

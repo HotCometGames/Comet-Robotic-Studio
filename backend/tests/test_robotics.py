@@ -43,20 +43,39 @@ def mechanism(kind):
 
 
 class RoboticsTests(unittest.TestCase):
+    def test_script_start_state_reset_and_failure_stops_actuators(self):
+        scene = rover()
+        controller = next(n for n in scene["nodes"] if n["id"] == "left-controller")
+        attachment = controller["module"]["script"]
+        attachment["outputs"] = {"driveMotor": [e for targets in attachment["outputs"].values() for e in targets]}
+        attachment["source"] = '''const ticks = state(0); const driveMotor = output("float", {unit: "rad/s"});
+            function start() { ticks = 2; }
+            function update(dt) { ticks += 1; if (ticks > 5) driveMotor.set(1 / 0); else driveMotor.set(4); }'''
+        attachment["values"] = {}
+        attachment["inputs"] = {}
+        sim = Simulation()
+        first = sim.compile(scene)
+        self.assertEqual(first["scriptState"]["left-controller"]["ticks"], 2)
+        sim.step(1)
+        self.assertGreater(np.max(np.abs(sim.data.ctrl)), 0)
+        with self.assertRaisesRegex(ValueError, "controller.*Line"):
+            sim.step(100)
+        self.assertTrue(np.all(sim.data.ctrl == 0))
+        reset = sim.reset()
+        self.assertEqual(reset["scriptState"]["left-controller"]["ticks"], 2)
+        self.assertEqual(reset["readings"]["left-controller"]["driveMotor"], 0)
+
     def test_onboarding_car_recipe_actually_drives_and_turns(self):
         scene = json.loads((ROOT / "examples/primitive-car.comet").read_text(encoding="utf-8"))
         chassis = next(n for n in scene["nodes"] if n["name"] == "Car chassis")
-        controllers = {n["module"]["values"]["channel"]: n["id"] for n in scene["nodes"]
-                       if n.get("module", {}).get("definitionId") == "comet.controller"}
         sim = Simulation()
         sim.compile(scene)
         sim.step(300)
-        sim.robot.commands([{"moduleId": key, "portId": "input", "value": 4} for key in controllers.values()])
+        sim.robot.keyboard(["KeyW"])
         frame = sim.step(800)
         pose = next(t for t in frame["transforms"] if t["id"] == chassis["id"])
         self.assertGreater(pose["position"][0], 0.15)
-        sim.robot.commands([{"moduleId": controllers["left"], "portId": "input", "value": -4},
-                            {"moduleId": controllers["right"], "portId": "input", "value": 4}])
+        sim.robot.keyboard(["KeyA"])
         frame = sim.step(800)
         q = next(t["quaternion"] for t in frame["transforms"] if t["id"] == chassis["id"])
         yaw = math.atan2(2 * (q[3] * q[2] + q[0] * q[1]), 1 - 2 * (q[1] ** 2 + q[2] ** 2))
@@ -72,7 +91,7 @@ class RoboticsTests(unittest.TestCase):
         self.assertEqual(initial["diagnostics"]["sensors"], 4)
         self.assertAlmostEqual(initial["readings"]["range"]["distance"], 3.07, places=5)
         s.step(500)
-        s.robot.commands([{"moduleId": key, "portId": "input", "value": 5} for key in ("left-controller", "right-controller")])
+        s.robot.keyboard(["KeyW"])
         frame = s.step(1000)
         chassis = next(t for t in frame["transforms"] if t["id"] == "chassis")
         self.assertGreater(chassis["position"][0], 1)
@@ -86,11 +105,12 @@ class RoboticsTests(unittest.TestCase):
     def test_reset_clears_commands_state_and_sampling_clock(self):
         s = Simulation()
         first = s.compile(rover())
-        s.robot.commands([{"moduleId": "left-controller", "portId": "input", "value": 4}])
+        s.robot.keyboard(["KeyW"])
         s.step(20)
         reset = s.reset()
         self.assertEqual(reset["time"], 0)
-        self.assertEqual(reset["readings"]["left-controller"]["input"], 0)
+        self.assertEqual(reset["readings"]["left-controller"]["frontLeftMotor"], 0)
+        self.assertEqual(s.robot.down, set())
         self.assertEqual(reset["transforms"], first["transforms"])
 
     def test_all_joint_types_and_position_servo(self):
@@ -126,7 +146,7 @@ class RoboticsTests(unittest.TestCase):
             elif change == "script":
                 next(n for n in bad["nodes"] if n["id"] == "right-controller")["module"]["values"]["expression"] = "__import__('os')"
             else:
-                bad["robotics"]["connections"][0]["from"] = {"moduleId": "imu", "portId": "gyro"}
+                next(n for n in bad["nodes"] if n["id"] == "left-controller")["module"]["script"]["outputs"]["frontLeftMotor"][0]["portId"] = "missing"
             with self.assertRaises(Exception, msg=change):
                 s.compile(bad)
             self.assertIs(s.model, old)
@@ -144,14 +164,14 @@ class RoboticsTests(unittest.TestCase):
         ]:
             with self.assertRaises(ValueError):
                 s.robot.commands([command])
-        self.assertEqual(s.robot.signals["left-controller"]["input"], 0)
+        self.assertEqual(s.robot.signals["left-controller"]["frontLeftMotor"], 0)
 
     def test_sensor_sampling_is_held_between_configured_updates(self):
         scene = rover()
         next(n for n in scene["nodes"] if n["id"] == "range")["module"]["values"]["samplingHz"] = 1
         s = Simulation()
         original = s.compile(scene)["readings"]["range"]["distance"]
-        s.robot.commands([{"moduleId": key, "portId": "input", "value": 5} for key in ("left-controller", "right-controller")])
+        s.robot.keyboard(["KeyW"])
         self.assertEqual(s.step(200)["readings"]["range"]["distance"], original)
         self.assertNotEqual(s.step(500)["readings"]["range"]["distance"], original)
 
@@ -175,12 +195,16 @@ class RoboticsTests(unittest.TestCase):
                     port.update(dataType=kind, shape=shape, default=default)
                 n = module("controller", "controller", [0, 0, 1])
                 n["module"]["definitionId"] = definition["id"]
+                options = json.dumps({"shape": shape, "default": default})
+                n["module"]["script"] = {"language": "comet-js-v1",
+                    "source": f'const signal = input("{kind}", {options}); const result = output("{kind}", {options}); function update(dt) {{ result.set(signal.read()); }}',
+                    "values": {}, "inputs": {"signal": None}, "outputs": {"result": []}}
                 scene["nodes"] = [scene["nodes"][0], n]
                 scene["robotics"].update(definitions=[definition], joints=[], connections=[], attachments=[])
                 sim = Simulation()
                 sim.compile(scene)
-                frame = sim.robot.commands([{"moduleId": "controller", "portId": "input", "value": value}])
-                self.assertEqual(frame["readings"]["controller"]["output"], value)
+                frame = sim.robot.commands([{"moduleId": "controller", "portId": "signal", "value": value}])
+                self.assertEqual(frame["readings"]["controller"]["result"], value)
 
     def test_hidden_connected_modules_are_rejected(self):
         scene = rover()

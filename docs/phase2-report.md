@@ -140,7 +140,7 @@ npm run dev
 
 Production: `npm run build`, then `npm start`. Portable Windows build: `npm run package`, then launch `release/win-unpacked/Comet Robotic Studio.exe`; keep the whole folder together.
 
-Choose **Rover demo**, Run, Forward, then select a sensor and scroll to Logical ports. Select Rover → Export selection; New robotics project → Import asset demonstrates cross-project reuse. The generated `.comet` example can also be opened directly.
+In the project hub, create **Modular rover**, then Run and drive forward. Select a sensor and scroll to Logical ports. Select Rover → Export selection; create an **Empty robotics project** and use Import asset to demonstrate cross-project reuse. The generated `.comet` example can also be opened directly from the hub.
 
 `npm run build` regenerates shared catalog/schema validators and the rover example. Development requires Node 22.12+ and Python 3.12; packaged builds include the Python worker and data.
 
@@ -166,3 +166,7 @@ No training, reinforcement learning, physical deployment, online services or gen
 ## Next milestone
 
 Independent joint frames/visual limits, loop constraints, contact/solver telemetry, real-time scheduling, recording/replay and sensor noise models. Follow with mesh/URDF import, richer definition tools, project migrations/autosave and signed distribution. Keep actuator experimentation simulation-only.
+
+# Historical report
+
+Controller behavior described below predates script-authored I/O. Current computing uses attached scripts and opt-in keyboard capture; see [controller scripting](controller-scripting.md).

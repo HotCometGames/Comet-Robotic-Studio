@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { useEditor } from './store';
-import { makeModule, createRoboticsProject, createRoverProject } from '../shared/robots';
+import { makeModule, createRoboticsProject } from '../shared/robots';
 import { clone, canReparent, type SceneDocument, type SceneNode, type Vec3 } from '../shared/scene';
 import {
   definitionFor,
@@ -15,9 +15,15 @@ import {
 } from '../shared/robotics';
 import { exportRobotAsset, importRobotAsset, type RobotAsset } from '../shared/assets';
 import { matrixFor, transformForParent, transformFromMatrix } from './sceneTransforms';
-import { stop } from './simulation';
+import { materializeScriptFiles } from './scriptActions';
+import { addScriptAsset } from '../shared/scriptAssets';
 
-export function addModule(definitionId: string, parentId?: string | null, position?: Vec3) {
+export function addModule(
+  definitionId: string,
+  parentId?: string | null,
+  position?: Vec3,
+  script?: { name: string; source: string },
+) {
   const s = useEditor.getState();
   const definition = definitions(s.scene).find((d) => d.id === definitionId);
   if (!definition || s.status !== 'editing') return null;
@@ -30,9 +36,14 @@ export function addModule(definitionId: string, parentId?: string | null, positi
   s.edit((scene) => {
     scene.robotics ??= emptyRobotics();
     scene.nodes.push(n);
+    if (script) {
+      addScriptAsset(scene, script.name, script.source, n.id);
+      n.name = `${script.name} controller`;
+    }
   });
   if (!useEditor.getState().scene.nodes.some((x) => x.id === n.id)) return null;
   s.select(n.id);
+  if (definition.simulation.kind === 'controller') materializeScriptFiles();
   return n.id;
 }
 export function updateModule(id: string, key: string, value: Value) {
@@ -70,6 +81,14 @@ export function connectInput(nodeId: string, portId: string, from: Endpoint | nu
   });
 }
 export function removeRelationships(scene: SceneDocument, removed: Set<string>) {
+  for (const n of scene.nodes)
+    if (n.module?.script) {
+      const s = n.module.script;
+      for (const [name, endpoint] of Object.entries(s.inputs))
+        if (endpoint && removed.has(endpoint.moduleId)) s.inputs[name] = null;
+      for (const name of Object.keys(s.outputs))
+        s.outputs[name] = s.outputs[name].filter((e) => !removed.has(e.moduleId));
+    }
   const r = scene.robotics;
   if (!r) return;
   const removedJoints = new Set(
@@ -210,19 +229,6 @@ export function snapNearest(id: string, threshold = 0.2) {
       message:
         'No compatible attachment point within 0.2 m. Position closer or choose points in the inspector.',
     });
-}
-export async function newRobotProject(demo = false) {
-  const s = useEditor.getState();
-  if (s.status === 'compiling') return;
-  if (JSON.stringify(s.scene) !== s.saved && !(await window.studio.confirmDiscard())) return;
-  await stop();
-  s.load(demo ? createRoverProject() : createRoboticsProject(), null);
-  useEditor.setState({
-    selectedId: demo ? 'chassis' : null,
-    message: demo
-      ? 'Rover ready. Run, then use the manual drive controls.'
-      : 'New robotics project.',
-  });
 }
 export async function exportAsset(definitionOnly = false) {
   const s = useEditor.getState();

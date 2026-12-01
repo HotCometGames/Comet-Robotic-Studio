@@ -1,12 +1,33 @@
-import { createScene } from '../shared/scene';
 import type { MenuAction } from '../shared/api';
 import { isDirty, useEditor } from './store';
-import { stop } from './simulation';
+import { reloadScripts, openCodeProject } from './scriptActions';
+import { showProjectHub, enterProject } from './workspace';
 
 let busy = false;
 export async function projectAction(action: MenuAction) {
   if (busy) return;
+  if (action === 'new' || action === 'hub') {
+    try {
+      await showProjectHub(action === 'new');
+    } catch (error) {
+      useEditor.getState().setError(error);
+    }
+    return;
+  }
+  if (action === 'openCode') {
+    await openCodeProject();
+    return;
+  }
   const s = useEditor.getState();
+  if (action === 'chooseEditor') {
+    try {
+      if (await window.studio.chooseCodeEditor())
+        useEditor.setState({ message: 'Default code editor saved.' });
+    } catch (error) {
+      s.setError(error);
+    }
+    return;
+  }
   if (['undo', 'redo', 'delete', 'duplicate'].includes(action)) {
     const active = document.activeElement;
     if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) return;
@@ -19,7 +40,8 @@ export async function projectAction(action: MenuAction) {
   busy = true;
   try {
     if (action === 'save' || action === 'saveAs') {
-      const scene = s.scene;
+      await reloadScripts();
+      const scene = useEditor.getState().scene;
       const path = await window.studio.saveProject(scene, action === 'saveAs' ? null : s.path);
       if (path)
         useEditor.setState({
@@ -31,15 +53,10 @@ export async function projectAction(action: MenuAction) {
       if (isDirty() && !(await window.studio.confirmDiscard())) return;
       if (s.status === 'compiling')
         throw new Error('Wait for compilation before changing projects.');
-      if (action === 'new') {
-        await stop();
-        useEditor.getState().load(createScene(), null);
-      }
       if (action === 'open') {
         const result = await window.studio.openProject();
         if (result) {
-          await stop();
-          useEditor.getState().load(result.scene, result.path);
+          await enterProject(result);
         }
       }
     }
