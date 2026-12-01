@@ -1,0 +1,85 @@
+{
+  "name": "comet-robotic-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first robotics scene editor and MuJoCo simulation studio",
+  "main": "dist-electron/electron/main.js",
+  "scripts": {
+    "dev": "npm run build:electron && concurrently -k \"vite --host 127.0.0.1\" \"wait-on http://127.0.0.1:5173 && electron . --dev\"",
+    "build:electron": "tsc -p tsconfig.electron.json",
+    "catalog:generate": "node scripts/generate-catalog.mjs",
+    "build": "npm run catalog:generate && tsc --noEmit && npm run build:electron && node scripts/generate-examples.mjs && vite build",
+    "start": "electron .",
+    "test": "vitest run",
+    "test:physics": "node scripts/python.mjs test",
+    "setup:physics": "node scripts/python.mjs setup",
+    "test:e2e": "npm run build && playwright test",
+    "build:physics": "node scripts/python.mjs bundle",
+    "package": "npm run build && npm run build:physics && electron-builder --dir",
+    "format": "prettier --write src shared electron tests e2e scripts *.ts *.json README.md docs"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.5.0",
+    "lucide-react": "^0.577.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "three": "^0.183.2",
+    "zustand": "^5.0.11"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "@types/node": "^24.12.0",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "@types/three": "^0.183.1",
+    "@vitejs/plugin-react": "^5.1.4",
+    "ajv": "^8.20.0",
+    "concurrently": "^9.2.1",
+    "electron": "^45.5.0",
+    "electron-builder": "^26.8.1",
+    "prettier": "^3.10.1",
+    "typescript": "^5.9.3",
+    "vite": "^7.3.1",
+    "vitest": "^4.0.18",
+    "wait-on": "^9.0.4"
+  },
+  "build": {
+    "appId": "studio.comet.robotics",
+    "productName": "Comet Robotic Studio",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "dist-electron/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "build-backend/comet-physics",
+        "to": "physics"
+      },
+      {
+        "from": "backend",
+        "to": "backend",
+        "filter": [
+          "**/*.py",
+          "**/*.json",
+          "requirements.txt"
+        ]
+      }
+    ],
+    "win": {
+      "target": "dir"
+    }
+  },
+  "overrides": {
+    "minimatch": "^11.0.1"
+  },
+  "allowScripts": {
+    "electron@45.5.0": true,
+    "esbuild@0.28.2": true,
+    "electron-winstaller@5.4.0": true
+  }
+}

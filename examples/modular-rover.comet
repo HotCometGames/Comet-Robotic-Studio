@@ -1,0 +1,1094 @@
+{
+  "version": 1,
+  "name": "Modular rover laboratory",
+  "nodes": [
+    {
+      "id": "ground",
+      "parentId": null,
+      "name": "Plane",
+      "kind": "plane",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          12,
+          12,
+          1
+        ]
+      },
+      "color": "#414e62",
+      "physics": {
+        "motion": "static",
+        "mass": 1,
+        "friction": 0.8
+      }
+    },
+    {
+      "id": "rover",
+      "parentId": null,
+      "name": "Rover",
+      "kind": "group",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#f0a45b",
+      "physics": {
+        "motion": "static",
+        "mass": 1,
+        "friction": 0.8
+      }
+    },
+    {
+      "id": "chassis",
+      "parentId": "rover",
+      "name": "Chassis",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0.36
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#6f9bc5",
+      "physics": {
+        "mass": 4,
+        "friction": 0.9,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.chassis",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "dimensions": [
+            1.2,
+            0.75,
+            0.18
+          ],
+          "mass": 4,
+          "friction": 0.9,
+          "collision": "auto",
+          "motion": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "left-controller",
+      "parentId": "rover",
+      "name": "Generic computing controller",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          0.18,
+          0.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#a991d5",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.controller",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "body": "chassis",
+          "enabled": true,
+          "label": "Left drive",
+          "channel": "left",
+          "gain": 1,
+          "offset": 0
+        }
+      }
+    },
+    {
+      "id": "right-controller",
+      "parentId": "rover",
+      "name": "Script-based controller",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          -0.18,
+          0.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#a991d5",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.expression",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "body": "chassis",
+          "enabled": true,
+          "label": "Right drive",
+          "channel": "right",
+          "gain": 1,
+          "offset": 0,
+          "expression": "input * gain + offset"
+        }
+      }
+    },
+    {
+      "id": "wheel-0",
+      "parentId": "rover",
+      "name": "Wheel assembly",
+      "kind": "cylinder",
+      "visible": true,
+      "transform": {
+        "position": [
+          0.42,
+          0.47,
+          0.24
+        ],
+        "rotation": [
+          -1.5707963267948966,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.4,
+        "friction": 0.9,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.wheel",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "dimensions": [
+            0.38,
+            0.38,
+            0.12
+          ],
+          "mass": 0.4,
+          "friction": 0.9,
+          "collision": "auto",
+          "motion": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "axle-0",
+      "parentId": "rover",
+      "name": "Continuous joint",
+      "kind": "sphere",
+      "visible": true,
+      "transform": {
+        "position": [
+          0.42,
+          0.47,
+          0.24
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#d7b36b",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.continuous",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "parentBody": "chassis",
+          "childBody": "wheel-0",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "lower": -1.57,
+          "upper": 1.57,
+          "damping": 0.02
+        }
+      }
+    },
+    {
+      "id": "motor-0",
+      "parentId": "rover",
+      "name": "Rotational motor",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          0.42,
+          0.47,
+          0.32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.motor",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "joint": "axle-0",
+          "gain": 1.2,
+          "force": 5,
+          "limit": 18
+        }
+      }
+    },
+    {
+      "id": "wheel-1",
+      "parentId": "rover",
+      "name": "Wheel assembly",
+      "kind": "cylinder",
+      "visible": true,
+      "transform": {
+        "position": [
+          0.42,
+          -0.47,
+          0.24
+        ],
+        "rotation": [
+          -1.5707963267948966,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.4,
+        "friction": 0.9,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.wheel",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "dimensions": [
+            0.38,
+            0.38,
+            0.12
+          ],
+          "mass": 0.4,
+          "friction": 0.9,
+          "collision": "auto",
+          "motion": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "axle-1",
+      "parentId": "rover",
+      "name": "Continuous joint",
+      "kind": "sphere",
+      "visible": true,
+      "transform": {
+        "position": [
+          0.42,
+          -0.47,
+          0.24
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#d7b36b",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.continuous",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "parentBody": "chassis",
+          "childBody": "wheel-1",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "lower": -1.57,
+          "upper": 1.57,
+          "damping": 0.02
+        }
+      }
+    },
+    {
+      "id": "motor-1",
+      "parentId": "rover",
+      "name": "Rotational motor",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          0.42,
+          -0.47,
+          0.32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.motor",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "joint": "axle-1",
+          "gain": 1.2,
+          "force": 5,
+          "limit": 18
+        }
+      }
+    },
+    {
+      "id": "wheel-2",
+      "parentId": "rover",
+      "name": "Wheel assembly",
+      "kind": "cylinder",
+      "visible": true,
+      "transform": {
+        "position": [
+          -0.42,
+          0.47,
+          0.24
+        ],
+        "rotation": [
+          -1.5707963267948966,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.4,
+        "friction": 0.9,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.wheel",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "dimensions": [
+            0.38,
+            0.38,
+            0.12
+          ],
+          "mass": 0.4,
+          "friction": 0.9,
+          "collision": "auto",
+          "motion": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "axle-2",
+      "parentId": "rover",
+      "name": "Continuous joint",
+      "kind": "sphere",
+      "visible": true,
+      "transform": {
+        "position": [
+          -0.42,
+          0.47,
+          0.24
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#d7b36b",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.continuous",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "parentBody": "chassis",
+          "childBody": "wheel-2",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "lower": -1.57,
+          "upper": 1.57,
+          "damping": 0.02
+        }
+      }
+    },
+    {
+      "id": "motor-2",
+      "parentId": "rover",
+      "name": "Rotational motor",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          -0.42,
+          0.47,
+          0.32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.motor",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "joint": "axle-2",
+          "gain": 1.2,
+          "force": 5,
+          "limit": 18
+        }
+      }
+    },
+    {
+      "id": "wheel-3",
+      "parentId": "rover",
+      "name": "Wheel assembly",
+      "kind": "cylinder",
+      "visible": true,
+      "transform": {
+        "position": [
+          -0.42,
+          -0.47,
+          0.24
+        ],
+        "rotation": [
+          -1.5707963267948966,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.4,
+        "friction": 0.9,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.wheel",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "dimensions": [
+            0.38,
+            0.38,
+            0.12
+          ],
+          "mass": 0.4,
+          "friction": 0.9,
+          "collision": "auto",
+          "motion": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "axle-3",
+      "parentId": "rover",
+      "name": "Continuous joint",
+      "kind": "sphere",
+      "visible": true,
+      "transform": {
+        "position": [
+          -0.42,
+          -0.47,
+          0.24
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#d7b36b",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.continuous",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "parentBody": "chassis",
+          "childBody": "wheel-3",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "lower": -1.57,
+          "upper": 1.57,
+          "damping": 0.02
+        }
+      }
+    },
+    {
+      "id": "motor-3",
+      "parentId": "rover",
+      "name": "Rotational motor",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          -0.42,
+          -0.47,
+          0.32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.motor",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "joint": "axle-3",
+          "gain": 1.2,
+          "force": 5,
+          "limit": 18
+        }
+      }
+    },
+    {
+      "id": "range",
+      "parentId": "rover",
+      "name": "Distance sensor",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          0.63,
+          0,
+          0.49
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#69c8b1",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.distance",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "body": "chassis",
+          "range": 12,
+          "samplingHz": 30
+        }
+      }
+    },
+    {
+      "id": "imu",
+      "parentId": "rover",
+      "name": "IMU",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0.48
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#69c8b1",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.imu",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "body": "chassis",
+          "samplingHz": 100
+        }
+      }
+    },
+    {
+      "id": "encoder",
+      "parentId": "rover",
+      "name": "Joint position sensor",
+      "kind": "sphere",
+      "visible": true,
+      "transform": {
+        "position": [
+          0.42,
+          0.47,
+          0.28
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#69c8b1",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.joint-position",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "joint": "axle-0",
+          "samplingHz": 100
+        }
+      }
+    },
+    {
+      "id": "tachometer",
+      "parentId": "rover",
+      "name": "Joint velocity sensor",
+      "kind": "sphere",
+      "visible": true,
+      "transform": {
+        "position": [
+          -0.42,
+          0.47,
+          0.28
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#69c8b1",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.joint-velocity",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "joint": "axle-2",
+          "samplingHz": 100
+        }
+      }
+    },
+    {
+      "id": "obstacle-0",
+      "parentId": null,
+      "name": "Cube",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          4,
+          0,
+          0.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#6f9bc5",
+      "physics": {
+        "mass": 1,
+        "friction": 0.9,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.cube",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "dimensions": [
+            0.6,
+            1.5,
+            1
+          ],
+          "mass": 10,
+          "friction": 0.9,
+          "collision": "auto",
+          "motion": "static"
+        }
+      }
+    },
+    {
+      "id": "obstacle-1",
+      "parentId": null,
+      "name": "Cube",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          2,
+          2,
+          0.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#6f9bc5",
+      "physics": {
+        "mass": 1,
+        "friction": 0.9,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.cube",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "dimensions": [
+            0.6,
+            1.5,
+            1
+          ],
+          "mass": 10,
+          "friction": 0.9,
+          "collision": "auto",
+          "motion": "static"
+        }
+      }
+    },
+    {
+      "id": "obstacle-2",
+      "parentId": null,
+      "name": "Cube",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          -2,
+          -2,
+          0.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#6f9bc5",
+      "physics": {
+        "mass": 1,
+        "friction": 0.9,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.cube",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "dimensions": [
+            0.6,
+            1.5,
+            1
+          ],
+          "mass": 10,
+          "friction": 0.9,
+          "collision": "auto",
+          "motion": "static"
+        }
+      }
+    }
+  ],
+  "settings": {
+    "gravity": [
+      0,
+      0,
+      -9.81
+    ],
+    "timestep": 0.002
+  },
+  "prefabs": [],
+  "robotics": {
+    "version": 1,
+    "definitions": [],
+    "joints": [
+      {
+        "id": "axle-0",
+        "moduleId": "axle-0",
+        "parentBodyId": "chassis",
+        "childBodyId": "wheel-0"
+      },
+      {
+        "id": "axle-1",
+        "moduleId": "axle-1",
+        "parentBodyId": "chassis",
+        "childBodyId": "wheel-1"
+      },
+      {
+        "id": "axle-2",
+        "moduleId": "axle-2",
+        "parentBodyId": "chassis",
+        "childBodyId": "wheel-2"
+      },
+      {
+        "id": "axle-3",
+        "moduleId": "axle-3",
+        "parentBodyId": "chassis",
+        "childBodyId": "wheel-3"
+      }
+    ],
+    "connections": [
+      {
+        "id": "drive-0",
+        "from": {
+          "moduleId": "left-controller",
+          "portId": "output"
+        },
+        "to": {
+          "moduleId": "motor-0",
+          "portId": "command"
+        }
+      },
+      {
+        "id": "drive-1",
+        "from": {
+          "moduleId": "right-controller",
+          "portId": "output"
+        },
+        "to": {
+          "moduleId": "motor-1",
+          "portId": "command"
+        }
+      },
+      {
+        "id": "drive-2",
+        "from": {
+          "moduleId": "left-controller",
+          "portId": "output"
+        },
+        "to": {
+          "moduleId": "motor-2",
+          "portId": "command"
+        }
+      },
+      {
+        "id": "drive-3",
+        "from": {
+          "moduleId": "right-controller",
+          "portId": "output"
+        },
+        "to": {
+          "moduleId": "motor-3",
+          "portId": "command"
+        }
+      }
+    ],
+    "attachments": []
+  }
+}

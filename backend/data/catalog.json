@@ -1,0 +1,1840 @@
+[
+  {
+    "id": "comet.cube",
+    "name": "Cube",
+    "category": "structural",
+    "description": "Rigid primitive with configurable dimensions, mass, friction and collision shape.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "box",
+      "color": "#6f9bc5"
+    },
+    "physical": {
+      "mass": 1,
+      "friction": 0.9,
+      "collision": "auto"
+    },
+    "properties": {
+      "dimensions": {
+        "label": "Dimensions",
+        "type": "vector",
+        "default": [
+          1,
+          1,
+          1
+        ],
+        "min": 0.005,
+        "max": 100,
+        "unit": "m"
+      },
+      "mass": {
+        "label": "Mass",
+        "type": "number",
+        "default": 1,
+        "min": 0.001,
+        "max": 10000,
+        "unit": "kg"
+      },
+      "friction": {
+        "label": "Friction",
+        "type": "number",
+        "default": 0.9,
+        "min": 0,
+        "max": 10,
+        "unit": ""
+      },
+      "collision": {
+        "label": "Collision geometry",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "none",
+          "box",
+          "sphere",
+          "cylinder"
+        ]
+      },
+      "motion": {
+        "label": "Motion",
+        "type": "enum",
+        "default": "dynamic",
+        "options": [
+          "static",
+          "dynamic"
+        ]
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [],
+    "simulation": {
+      "kind": "body",
+      "implementation": "rigid",
+      "limitations": []
+    },
+    "capabilities": [
+      "body",
+      "rigid"
+    ]
+  },
+  {
+    "id": "comet.cylinder",
+    "name": "Cylinder",
+    "category": "structural",
+    "description": "Rigid primitive with configurable dimensions, mass, friction and collision shape.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "cylinder",
+      "color": "#6f9bc5"
+    },
+    "physical": {
+      "mass": 1,
+      "friction": 0.9,
+      "collision": "auto"
+    },
+    "properties": {
+      "dimensions": {
+        "label": "Dimensions",
+        "type": "vector",
+        "default": [
+          0.4,
+          0.4,
+          0.6
+        ],
+        "min": 0.005,
+        "max": 100,
+        "unit": "m"
+      },
+      "mass": {
+        "label": "Mass",
+        "type": "number",
+        "default": 1,
+        "min": 0.001,
+        "max": 10000,
+        "unit": "kg"
+      },
+      "friction": {
+        "label": "Friction",
+        "type": "number",
+        "default": 0.9,
+        "min": 0,
+        "max": 10,
+        "unit": ""
+      },
+      "collision": {
+        "label": "Collision geometry",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "none",
+          "box",
+          "sphere",
+          "cylinder"
+        ]
+      },
+      "motion": {
+        "label": "Motion",
+        "type": "enum",
+        "default": "dynamic",
+        "options": [
+          "static",
+          "dynamic"
+        ]
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [],
+    "simulation": {
+      "kind": "body",
+      "implementation": "rigid",
+      "limitations": []
+    },
+    "capabilities": [
+      "body",
+      "rigid"
+    ]
+  },
+  {
+    "id": "comet.sphere",
+    "name": "Sphere",
+    "category": "structural",
+    "description": "Rigid primitive with configurable dimensions, mass, friction and collision shape.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "sphere",
+      "color": "#6f9bc5"
+    },
+    "physical": {
+      "mass": 1,
+      "friction": 0.9,
+      "collision": "auto"
+    },
+    "properties": {
+      "dimensions": {
+        "label": "Dimensions",
+        "type": "vector",
+        "default": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "min": 0.005,
+        "max": 100,
+        "unit": "m"
+      },
+      "mass": {
+        "label": "Mass",
+        "type": "number",
+        "default": 1,
+        "min": 0.001,
+        "max": 10000,
+        "unit": "kg"
+      },
+      "friction": {
+        "label": "Friction",
+        "type": "number",
+        "default": 0.9,
+        "min": 0,
+        "max": 10,
+        "unit": ""
+      },
+      "collision": {
+        "label": "Collision geometry",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "none",
+          "box",
+          "sphere",
+          "cylinder"
+        ]
+      },
+      "motion": {
+        "label": "Motion",
+        "type": "enum",
+        "default": "dynamic",
+        "options": [
+          "static",
+          "dynamic"
+        ]
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [],
+    "simulation": {
+      "kind": "body",
+      "implementation": "rigid",
+      "limitations": []
+    },
+    "capabilities": [
+      "body",
+      "rigid"
+    ]
+  },
+  {
+    "id": "comet.chassis",
+    "name": "Chassis",
+    "category": "structural",
+    "description": "Rigid primitive with configurable dimensions, mass, friction and collision shape.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "box",
+      "color": "#6f9bc5"
+    },
+    "physical": {
+      "mass": 4,
+      "friction": 0.9,
+      "collision": "auto"
+    },
+    "properties": {
+      "dimensions": {
+        "label": "Dimensions",
+        "type": "vector",
+        "default": [
+          1.2,
+          0.75,
+          0.18
+        ],
+        "min": 0.005,
+        "max": 100,
+        "unit": "m"
+      },
+      "mass": {
+        "label": "Mass",
+        "type": "number",
+        "default": 4,
+        "min": 0.001,
+        "max": 10000,
+        "unit": "kg"
+      },
+      "friction": {
+        "label": "Friction",
+        "type": "number",
+        "default": 0.9,
+        "min": 0,
+        "max": 10,
+        "unit": ""
+      },
+      "collision": {
+        "label": "Collision geometry",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "none",
+          "box",
+          "sphere",
+          "cylinder"
+        ]
+      },
+      "motion": {
+        "label": "Motion",
+        "type": "enum",
+        "default": "dynamic",
+        "options": [
+          "static",
+          "dynamic"
+        ]
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      },
+      {
+        "id": "front-left",
+        "position": [
+          0.42,
+          0.47,
+          -0.12
+        ],
+        "rotation": [
+          1.5707963267948966,
+          0,
+          0
+        ],
+        "type": "axle",
+        "accepts": [
+          "axle"
+        ]
+      },
+      {
+        "id": "front-right",
+        "position": [
+          0.42,
+          -0.47,
+          -0.12
+        ],
+        "rotation": [
+          1.5707963267948966,
+          0,
+          0
+        ],
+        "type": "axle",
+        "accepts": [
+          "axle"
+        ]
+      },
+      {
+        "id": "rear-left",
+        "position": [
+          -0.42,
+          0.47,
+          -0.12
+        ],
+        "rotation": [
+          1.5707963267948966,
+          0,
+          0
+        ],
+        "type": "axle",
+        "accepts": [
+          "axle"
+        ]
+      },
+      {
+        "id": "rear-right",
+        "position": [
+          -0.42,
+          -0.47,
+          -0.12
+        ],
+        "rotation": [
+          1.5707963267948966,
+          0,
+          0
+        ],
+        "type": "axle",
+        "accepts": [
+          "axle"
+        ]
+      },
+      {
+        "id": "sensor",
+        "position": [
+          0.58,
+          0,
+          0.12
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [],
+    "simulation": {
+      "kind": "body",
+      "implementation": "rigid",
+      "limitations": []
+    },
+    "capabilities": [
+      "body",
+      "rigid"
+    ]
+  },
+  {
+    "id": "comet.beam",
+    "name": "Structural beam",
+    "category": "structural",
+    "description": "Rigid primitive with configurable dimensions, mass, friction and collision shape.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "box",
+      "color": "#6f9bc5"
+    },
+    "physical": {
+      "mass": 0.5,
+      "friction": 0.9,
+      "collision": "auto"
+    },
+    "properties": {
+      "dimensions": {
+        "label": "Dimensions",
+        "type": "vector",
+        "default": [
+          1,
+          0.12,
+          0.12
+        ],
+        "min": 0.005,
+        "max": 100,
+        "unit": "m"
+      },
+      "mass": {
+        "label": "Mass",
+        "type": "number",
+        "default": 0.5,
+        "min": 0.001,
+        "max": 10000,
+        "unit": "kg"
+      },
+      "friction": {
+        "label": "Friction",
+        "type": "number",
+        "default": 0.9,
+        "min": 0,
+        "max": 10,
+        "unit": ""
+      },
+      "collision": {
+        "label": "Collision geometry",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "none",
+          "box",
+          "sphere",
+          "cylinder"
+        ]
+      },
+      "motion": {
+        "label": "Motion",
+        "type": "enum",
+        "default": "dynamic",
+        "options": [
+          "static",
+          "dynamic"
+        ]
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [],
+    "simulation": {
+      "kind": "body",
+      "implementation": "rigid",
+      "limitations": []
+    },
+    "capabilities": [
+      "body",
+      "rigid"
+    ]
+  },
+  {
+    "id": "comet.wheel",
+    "name": "Wheel assembly",
+    "category": "actuator",
+    "description": "Cylinder wheel collider. Connect it to a chassis through a rotational joint and velocity motor.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "cylinder",
+      "color": "#db8a56"
+    },
+    "physical": {
+      "mass": 0.4,
+      "friction": 0.9,
+      "collision": "auto"
+    },
+    "properties": {
+      "dimensions": {
+        "label": "Dimensions",
+        "type": "vector",
+        "default": [
+          0.38,
+          0.38,
+          0.12
+        ],
+        "min": 0.005,
+        "max": 100,
+        "unit": "m"
+      },
+      "mass": {
+        "label": "Mass",
+        "type": "number",
+        "default": 0.4,
+        "min": 0.001,
+        "max": 10000,
+        "unit": "kg"
+      },
+      "friction": {
+        "label": "Friction",
+        "type": "number",
+        "default": 0.9,
+        "min": 0,
+        "max": 10,
+        "unit": ""
+      },
+      "collision": {
+        "label": "Collision geometry",
+        "type": "enum",
+        "default": "auto",
+        "options": [
+          "auto",
+          "none",
+          "box",
+          "sphere",
+          "cylinder"
+        ]
+      },
+      "motion": {
+        "label": "Motion",
+        "type": "enum",
+        "default": "dynamic",
+        "options": [
+          "static",
+          "dynamic"
+        ]
+      }
+    },
+    "attachments": [
+      {
+        "id": "axle",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "axle",
+        "accepts": [
+          "axle"
+        ]
+      }
+    ],
+    "ports": [],
+    "simulation": {
+      "kind": "body",
+      "implementation": "wheel",
+      "limitations": [
+        "Wheel collider; add a rotational joint and motor to drive it."
+      ]
+    },
+    "capabilities": [
+      "body",
+      "wheel"
+    ]
+  },
+  {
+    "id": "comet.fixed",
+    "name": "Fixed joint",
+    "category": "joint",
+    "description": "Rigid physical connection between two bodies; introduces no degree of freedom.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "sphere",
+      "color": "#d7b36b"
+    },
+    "physical": {
+      "mass": 0,
+      "friction": 0,
+      "collision": "none"
+    },
+    "properties": {
+      "parentBody": {
+        "label": "Parent body",
+        "type": "reference",
+        "default": "",
+        "reference": "body"
+      },
+      "childBody": {
+        "label": "Child body",
+        "type": "reference",
+        "default": "",
+        "reference": "body"
+      },
+      "axis": {
+        "label": "Joint axis (child local)",
+        "type": "vector",
+        "default": [
+          0,
+          0,
+          1
+        ],
+        "min": -1,
+        "max": 1
+      },
+      "lower": {
+        "label": "Lower limit",
+        "type": "number",
+        "default": -1.57,
+        "min": -100,
+        "max": 100,
+        "unit": "rad"
+      },
+      "upper": {
+        "label": "Upper limit",
+        "type": "number",
+        "default": 1.57,
+        "min": -100,
+        "max": 100,
+        "unit": "rad"
+      },
+      "damping": {
+        "label": "Damping",
+        "type": "number",
+        "default": 0.05,
+        "min": 0,
+        "max": 100,
+        "unit": ""
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [],
+    "simulation": {
+      "kind": "joint",
+      "implementation": "fixed",
+      "limitations": [
+        "Joint origin is the child body origin. Fixed joints merge motion, not editor hierarchy.",
+        "Massless simulation component; enclosure mass belongs to its structural body."
+      ]
+    },
+    "capabilities": [
+      "joint",
+      "fixed"
+    ]
+  },
+  {
+    "id": "comet.revolute",
+    "name": "Revolute joint",
+    "category": "joint",
+    "description": "Limited hinge about a child-local axis, with damping and angular limits.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "sphere",
+      "color": "#d7b36b"
+    },
+    "physical": {
+      "mass": 0,
+      "friction": 0,
+      "collision": "none"
+    },
+    "properties": {
+      "parentBody": {
+        "label": "Parent body",
+        "type": "reference",
+        "default": "",
+        "reference": "body"
+      },
+      "childBody": {
+        "label": "Child body",
+        "type": "reference",
+        "default": "",
+        "reference": "body"
+      },
+      "axis": {
+        "label": "Joint axis (child local)",
+        "type": "vector",
+        "default": [
+          0,
+          0,
+          1
+        ],
+        "min": -1,
+        "max": 1
+      },
+      "lower": {
+        "label": "Lower limit",
+        "type": "number",
+        "default": -1.57,
+        "min": -100,
+        "max": 100,
+        "unit": "rad"
+      },
+      "upper": {
+        "label": "Upper limit",
+        "type": "number",
+        "default": 1.57,
+        "min": -100,
+        "max": 100,
+        "unit": "rad"
+      },
+      "damping": {
+        "label": "Damping",
+        "type": "number",
+        "default": 0.05,
+        "min": 0,
+        "max": 100,
+        "unit": ""
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [],
+    "simulation": {
+      "kind": "joint",
+      "implementation": "revolute",
+      "limitations": [
+        "Joint origin is the child body origin. Fixed joints merge motion, not editor hierarchy.",
+        "Massless simulation component; enclosure mass belongs to its structural body."
+      ]
+    },
+    "capabilities": [
+      "joint",
+      "revolute"
+    ]
+  },
+  {
+    "id": "comet.prismatic",
+    "name": "Prismatic joint",
+    "category": "joint",
+    "description": "Limited linear slide about a child-local axis, with damping and travel limits.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "sphere",
+      "color": "#d7b36b"
+    },
+    "physical": {
+      "mass": 0,
+      "friction": 0,
+      "collision": "none"
+    },
+    "properties": {
+      "parentBody": {
+        "label": "Parent body",
+        "type": "reference",
+        "default": "",
+        "reference": "body"
+      },
+      "childBody": {
+        "label": "Child body",
+        "type": "reference",
+        "default": "",
+        "reference": "body"
+      },
+      "axis": {
+        "label": "Joint axis (child local)",
+        "type": "vector",
+        "default": [
+          0,
+          0,
+          1
+        ],
+        "min": -1,
+        "max": 1
+      },
+      "lower": {
+        "label": "Lower limit",
+        "type": "number",
+        "default": -0.25,
+        "min": -100,
+        "max": 100,
+        "unit": "m"
+      },
+      "upper": {
+        "label": "Upper limit",
+        "type": "number",
+        "default": 0.25,
+        "min": -100,
+        "max": 100,
+        "unit": "m"
+      },
+      "damping": {
+        "label": "Damping",
+        "type": "number",
+        "default": 0.05,
+        "min": 0,
+        "max": 100,
+        "unit": ""
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [],
+    "simulation": {
+      "kind": "joint",
+      "implementation": "prismatic",
+      "limitations": [
+        "Joint origin is the child body origin. Fixed joints merge motion, not editor hierarchy.",
+        "Massless simulation component; enclosure mass belongs to its structural body."
+      ]
+    },
+    "capabilities": [
+      "joint",
+      "prismatic"
+    ]
+  },
+  {
+    "id": "comet.continuous",
+    "name": "Continuous joint",
+    "category": "joint",
+    "description": "Unlimited rotational hinge about a child-local axis.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "sphere",
+      "color": "#d7b36b"
+    },
+    "physical": {
+      "mass": 0,
+      "friction": 0,
+      "collision": "none"
+    },
+    "properties": {
+      "parentBody": {
+        "label": "Parent body",
+        "type": "reference",
+        "default": "",
+        "reference": "body"
+      },
+      "childBody": {
+        "label": "Child body",
+        "type": "reference",
+        "default": "",
+        "reference": "body"
+      },
+      "axis": {
+        "label": "Joint axis (child local)",
+        "type": "vector",
+        "default": [
+          0,
+          0,
+          1
+        ],
+        "min": -1,
+        "max": 1
+      },
+      "lower": {
+        "label": "Lower limit",
+        "type": "number",
+        "default": -1.57,
+        "min": -100,
+        "max": 100,
+        "unit": "rad"
+      },
+      "upper": {
+        "label": "Upper limit",
+        "type": "number",
+        "default": 1.57,
+        "min": -100,
+        "max": 100,
+        "unit": "rad"
+      },
+      "damping": {
+        "label": "Damping",
+        "type": "number",
+        "default": 0.05,
+        "min": 0,
+        "max": 100,
+        "unit": ""
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [],
+    "simulation": {
+      "kind": "joint",
+      "implementation": "continuous",
+      "limitations": [
+        "Joint origin is the child body origin. Fixed joints merge motion, not editor hierarchy.",
+        "Massless simulation component; enclosure mass belongs to its structural body."
+      ]
+    },
+    "capabilities": [
+      "joint",
+      "continuous"
+    ]
+  },
+  {
+    "id": "comet.motor",
+    "name": "Rotational motor",
+    "category": "actuator",
+    "description": "Simulated velocity-controlled rotational actuator with bounded command and torque.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "box",
+      "color": "#db8a56"
+    },
+    "physical": {
+      "mass": 0,
+      "friction": 0,
+      "collision": "none"
+    },
+    "properties": {
+      "joint": {
+        "label": "Associated joint",
+        "type": "reference",
+        "default": "",
+        "reference": "joint"
+      },
+      "gain": {
+        "label": "Gain",
+        "type": "number",
+        "default": 0.8,
+        "min": 0.001,
+        "max": 1000,
+        "unit": ""
+      },
+      "force": {
+        "label": "Force / torque limit",
+        "type": "number",
+        "default": 8,
+        "min": 0.001,
+        "max": 1000,
+        "unit": "N / Nm"
+      },
+      "limit": {
+        "label": "Command limit",
+        "type": "number",
+        "default": 20,
+        "min": 0.001,
+        "max": 100,
+        "unit": "rad/s or rad"
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [
+      {
+        "id": "command",
+        "name": "command",
+        "direction": "input",
+        "dataType": "float",
+        "shape": [],
+        "unit": "rad/s",
+        "default": 0,
+        "updateHz": 100,
+        "min": -100,
+        "max": 100
+      },
+      {
+        "id": "actual",
+        "name": "actual",
+        "direction": "output",
+        "dataType": "float",
+        "shape": [],
+        "unit": "rad/s",
+        "default": 0,
+        "updateHz": 100
+      }
+    ],
+    "simulation": {
+      "kind": "actuator",
+      "implementation": "motor",
+      "limitations": [
+        "Massless simulation component; enclosure mass belongs to its structural body."
+      ]
+    },
+    "capabilities": [
+      "actuator",
+      "motor"
+    ]
+  },
+  {
+    "id": "comet.servo",
+    "name": "Position-controlled servo",
+    "category": "actuator",
+    "description": "Simulated position servo for a hinge or slide joint, with gain and force limits.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "box",
+      "color": "#db8a56"
+    },
+    "physical": {
+      "mass": 0,
+      "friction": 0,
+      "collision": "none"
+    },
+    "properties": {
+      "joint": {
+        "label": "Associated joint",
+        "type": "reference",
+        "default": "",
+        "reference": "joint"
+      },
+      "gain": {
+        "label": "Gain",
+        "type": "number",
+        "default": 30,
+        "min": 0.001,
+        "max": 1000,
+        "unit": ""
+      },
+      "force": {
+        "label": "Force / torque limit",
+        "type": "number",
+        "default": 8,
+        "min": 0.001,
+        "max": 1000,
+        "unit": "N / Nm"
+      },
+      "limit": {
+        "label": "Command limit",
+        "type": "number",
+        "default": 3.14,
+        "min": 0.001,
+        "max": 100,
+        "unit": "rad/s or rad"
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [
+      {
+        "id": "command",
+        "name": "command",
+        "direction": "input",
+        "dataType": "float",
+        "shape": [],
+        "unit": "rad",
+        "default": 0,
+        "updateHz": 100,
+        "min": -100,
+        "max": 100
+      },
+      {
+        "id": "actual",
+        "name": "actual",
+        "direction": "output",
+        "dataType": "float",
+        "shape": [],
+        "unit": "rad",
+        "default": 0,
+        "updateHz": 100
+      }
+    ],
+    "simulation": {
+      "kind": "actuator",
+      "implementation": "servo",
+      "limitations": [
+        "Massless simulation component; enclosure mass belongs to its structural body."
+      ]
+    },
+    "capabilities": [
+      "actuator",
+      "servo"
+    ]
+  },
+  {
+    "id": "comet.distance",
+    "name": "Distance sensor",
+    "category": "sensor",
+    "description": "Body-mounted single-ray rangefinder. Optics point along local +X.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "box",
+      "color": "#69c8b1"
+    },
+    "physical": {
+      "mass": 0,
+      "friction": 0,
+      "collision": "none"
+    },
+    "properties": {
+      "body": {
+        "label": "Mounted body",
+        "type": "reference",
+        "default": "",
+        "reference": "body"
+      },
+      "range": {
+        "label": "Detection range",
+        "type": "number",
+        "default": 10,
+        "min": 0.01,
+        "max": 1000,
+        "unit": "m"
+      },
+      "samplingHz": {
+        "label": "Sampling frequency",
+        "type": "number",
+        "default": 30,
+        "min": 1,
+        "max": 1000,
+        "unit": "Hz"
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [
+      {
+        "id": "distance",
+        "name": "distance",
+        "direction": "output",
+        "dataType": "float",
+        "shape": [],
+        "unit": "m",
+        "default": 0,
+        "updateHz": 100
+      }
+    ],
+    "simulation": {
+      "kind": "sensor",
+      "implementation": "distance",
+      "limitations": [
+        "Single ray along local +X; no camera or point cloud.",
+        "Massless simulation component; enclosure mass belongs to its structural body."
+      ]
+    },
+    "capabilities": [
+      "sensor",
+      "distance"
+    ]
+  },
+  {
+    "id": "comet.joint-position",
+    "name": "Joint position sensor",
+    "category": "sensor",
+    "description": "Reads a physical joint position in radians or metres.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "sphere",
+      "color": "#69c8b1"
+    },
+    "physical": {
+      "mass": 0,
+      "friction": 0,
+      "collision": "none"
+    },
+    "properties": {
+      "joint": {
+        "label": "Associated joint",
+        "type": "reference",
+        "default": "",
+        "reference": "joint"
+      },
+      "samplingHz": {
+        "label": "Sampling frequency",
+        "type": "number",
+        "default": 100,
+        "min": 1,
+        "max": 1000,
+        "unit": "Hz"
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [
+      {
+        "id": "position",
+        "name": "position",
+        "direction": "output",
+        "dataType": "float",
+        "shape": [],
+        "unit": "rad or m",
+        "default": 0,
+        "updateHz": 100
+      }
+    ],
+    "simulation": {
+      "kind": "sensor",
+      "implementation": "joint-position",
+      "limitations": [
+        "Massless simulation component; enclosure mass belongs to its structural body."
+      ]
+    },
+    "capabilities": [
+      "sensor",
+      "joint-position"
+    ]
+  },
+  {
+    "id": "comet.joint-velocity",
+    "name": "Joint velocity sensor",
+    "category": "sensor",
+    "description": "Reads a physical joint velocity in radians/s or metres/s.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "sphere",
+      "color": "#69c8b1"
+    },
+    "physical": {
+      "mass": 0,
+      "friction": 0,
+      "collision": "none"
+    },
+    "properties": {
+      "joint": {
+        "label": "Associated joint",
+        "type": "reference",
+        "default": "",
+        "reference": "joint"
+      },
+      "samplingHz": {
+        "label": "Sampling frequency",
+        "type": "number",
+        "default": 100,
+        "min": 1,
+        "max": 1000,
+        "unit": "Hz"
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [
+      {
+        "id": "velocity",
+        "name": "velocity",
+        "direction": "output",
+        "dataType": "float",
+        "shape": [],
+        "unit": "rad/s or m/s",
+        "default": 0,
+        "updateHz": 100
+      }
+    ],
+    "simulation": {
+      "kind": "sensor",
+      "implementation": "joint-velocity",
+      "limitations": [
+        "Massless simulation component; enclosure mass belongs to its structural body."
+      ]
+    },
+    "capabilities": [
+      "sensor",
+      "joint-velocity"
+    ]
+  },
+  {
+    "id": "comet.imu",
+    "name": "IMU",
+    "category": "sensor",
+    "description": "Ideal site-mounted accelerometer, gyroscope and XYZW orientation sensor.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "box",
+      "color": "#69c8b1"
+    },
+    "physical": {
+      "mass": 0,
+      "friction": 0,
+      "collision": "none"
+    },
+    "properties": {
+      "body": {
+        "label": "Mounted body",
+        "type": "reference",
+        "default": "",
+        "reference": "body"
+      },
+      "samplingHz": {
+        "label": "Sampling frequency",
+        "type": "number",
+        "default": 100,
+        "min": 1,
+        "max": 1000,
+        "unit": "Hz"
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [
+      {
+        "id": "acceleration",
+        "name": "acceleration",
+        "direction": "output",
+        "dataType": "vector",
+        "shape": [
+          3
+        ],
+        "unit": "m/s²",
+        "default": [
+          0,
+          0,
+          0
+        ],
+        "updateHz": 100
+      },
+      {
+        "id": "gyro",
+        "name": "gyro",
+        "direction": "output",
+        "dataType": "vector",
+        "shape": [
+          3
+        ],
+        "unit": "rad/s",
+        "default": [
+          0,
+          0,
+          0
+        ],
+        "updateHz": 100
+      },
+      {
+        "id": "orientation",
+        "name": "orientation",
+        "direction": "output",
+        "dataType": "array",
+        "shape": [
+          4
+        ],
+        "unit": "xyzw",
+        "default": [
+          0,
+          0,
+          0,
+          1
+        ],
+        "updateHz": 100
+      }
+    ],
+    "simulation": {
+      "kind": "sensor",
+      "implementation": "imu",
+      "limitations": [
+        "Ideal site-mounted accelerometer, gyro and quaternion; no noise or bias model.",
+        "Massless simulation component; enclosure mass belongs to its structural body."
+      ]
+    },
+    "capabilities": [
+      "sensor",
+      "imu"
+    ]
+  },
+  {
+    "id": "comet.controller",
+    "name": "Generic computing controller",
+    "category": "computing",
+    "description": "Sampled affine controller: output = input × gain + offset; booleans pass through.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "box",
+      "color": "#a991d5"
+    },
+    "physical": {
+      "mass": 0,
+      "friction": 0,
+      "collision": "none"
+    },
+    "properties": {
+      "body": {
+        "label": "Mounted body (optional)",
+        "type": "reference",
+        "default": "",
+        "reference": "body"
+      },
+      "enabled": {
+        "label": "Enabled",
+        "type": "boolean",
+        "default": true
+      },
+      "label": {
+        "label": "Label",
+        "type": "text",
+        "default": "Controller"
+      },
+      "channel": {
+        "label": "Drive channel",
+        "type": "enum",
+        "default": "general",
+        "options": [
+          "general",
+          "left",
+          "right"
+        ]
+      },
+      "gain": {
+        "label": "Gain",
+        "type": "number",
+        "default": 1,
+        "min": -100,
+        "max": 100,
+        "unit": ""
+      },
+      "offset": {
+        "label": "Offset",
+        "type": "number",
+        "default": 0,
+        "min": -100,
+        "max": 100,
+        "unit": ""
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [
+      {
+        "id": "input",
+        "name": "input",
+        "direction": "input",
+        "dataType": "float",
+        "shape": [],
+        "unit": "",
+        "default": 0,
+        "updateHz": 100,
+        "min": -100,
+        "max": 100
+      },
+      {
+        "id": "output",
+        "name": "output",
+        "direction": "output",
+        "dataType": "float",
+        "shape": [],
+        "unit": "",
+        "default": 0,
+        "updateHz": 100
+      }
+    ],
+    "simulation": {
+      "kind": "controller",
+      "implementation": "controller",
+      "limitations": [
+        "Massless simulation component; enclosure mass belongs to its structural body."
+      ]
+    },
+    "capabilities": [
+      "controller"
+    ]
+  },
+  {
+    "id": "comet.expression",
+    "name": "Script-based controller",
+    "category": "computing",
+    "description": "Sampled scalar expression controller with a bounded arithmetic interpreter.",
+    "version": "1.0.0",
+    "visual": {
+      "primitive": "box",
+      "color": "#a991d5"
+    },
+    "physical": {
+      "mass": 0,
+      "friction": 0,
+      "collision": "none"
+    },
+    "properties": {
+      "body": {
+        "label": "Mounted body (optional)",
+        "type": "reference",
+        "default": "",
+        "reference": "body"
+      },
+      "enabled": {
+        "label": "Enabled",
+        "type": "boolean",
+        "default": true
+      },
+      "label": {
+        "label": "Label",
+        "type": "text",
+        "default": "Controller"
+      },
+      "channel": {
+        "label": "Drive channel",
+        "type": "enum",
+        "default": "general",
+        "options": [
+          "general",
+          "left",
+          "right"
+        ]
+      },
+      "gain": {
+        "label": "Gain",
+        "type": "number",
+        "default": 1,
+        "min": -100,
+        "max": 100,
+        "unit": ""
+      },
+      "offset": {
+        "label": "Offset",
+        "type": "number",
+        "default": 0,
+        "min": -100,
+        "max": 100,
+        "unit": ""
+      },
+      "expression": {
+        "label": "Expression",
+        "type": "text",
+        "default": "input * gain + offset",
+        "description": "Allowed: input, gain, offset, time, pi; arithmetic, sin/cos/abs/min/max/clamp. No Python execution."
+      }
+    },
+    "attachments": [
+      {
+        "id": "mount",
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "type": "mount",
+        "accepts": [
+          "mount"
+        ]
+      }
+    ],
+    "ports": [
+      {
+        "id": "input",
+        "name": "input",
+        "direction": "input",
+        "dataType": "float",
+        "shape": [],
+        "unit": "",
+        "default": 0,
+        "updateHz": 100,
+        "min": -100,
+        "max": 100
+      },
+      {
+        "id": "output",
+        "name": "output",
+        "direction": "output",
+        "dataType": "float",
+        "shape": [],
+        "unit": "",
+        "default": 0,
+        "updateHz": 100
+      }
+    ],
+    "simulation": {
+      "kind": "controller",
+      "implementation": "expression",
+      "limitations": [
+        "Restricted scalar expression language, not arbitrary Python or JavaScript.",
+        "Massless simulation component; enclosure mass belongs to its structural body."
+      ]
+    },
+    "capabilities": [
+      "controller",
+      "expression"
+    ],
+    "scripting": {
+      "language": "comet-expression-v1",
+      "interface": "output = expression(input, gain, offset, time)"
+    }
+  }
+]

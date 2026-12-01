@@ -1,0 +1,8 @@
+shared/validators.ts
+shared/catalog.json
+backend/data/
+examples/
+dist/
+dist-electron/
+release/
+build-backend/

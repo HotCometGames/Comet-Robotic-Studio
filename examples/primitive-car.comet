@@ -1,0 +1,805 @@
+{
+  "version": 1,
+  "name": "My first car bot",
+  "nodes": [
+    {
+      "id": "ground",
+      "parentId": null,
+      "name": "Plane",
+      "kind": "plane",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          12,
+          12,
+          1
+        ]
+      },
+      "color": "#414e62",
+      "physics": {
+        "motion": "static",
+        "mass": 1,
+        "friction": 0.8
+      }
+    },
+    {
+      "id": "car-lesson:car",
+      "parentId": null,
+      "name": "My car bot",
+      "kind": "group",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#f0a45b",
+      "physics": {
+        "motion": "static",
+        "mass": 1,
+        "friction": 0.8
+      }
+    },
+    {
+      "id": "car-lesson:chassis",
+      "parentId": "car-lesson:car",
+      "name": "Car chassis",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          0,
+          0.36
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#6f9bc5",
+      "physics": {
+        "mass": 4,
+        "friction": 0.9,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.chassis",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "dimensions": [
+            1.2,
+            0.75,
+            0.18
+          ],
+          "mass": 4,
+          "friction": 0.9,
+          "collision": "auto",
+          "motion": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "car-lesson:wheel-0",
+      "parentId": "car-lesson:car",
+      "name": "Front left wheel",
+      "kind": "cylinder",
+      "visible": true,
+      "transform": {
+        "position": [
+          0.42,
+          0.47,
+          0.24
+        ],
+        "rotation": [
+          -1.5707963267948966,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.4,
+        "friction": 0.9,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.wheel",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "dimensions": [
+            0.38,
+            0.38,
+            0.12
+          ],
+          "mass": 0.4,
+          "friction": 0.9,
+          "collision": "auto",
+          "motion": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "car-lesson:wheel-1",
+      "parentId": "car-lesson:car",
+      "name": "Front right wheel",
+      "kind": "cylinder",
+      "visible": true,
+      "transform": {
+        "position": [
+          0.42,
+          -0.47,
+          0.24
+        ],
+        "rotation": [
+          -1.5707963267948966,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.4,
+        "friction": 0.9,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.wheel",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "dimensions": [
+            0.38,
+            0.38,
+            0.12
+          ],
+          "mass": 0.4,
+          "friction": 0.9,
+          "collision": "auto",
+          "motion": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "car-lesson:wheel-2",
+      "parentId": "car-lesson:car",
+      "name": "Rear left wheel",
+      "kind": "cylinder",
+      "visible": true,
+      "transform": {
+        "position": [
+          -0.42,
+          0.47,
+          0.24
+        ],
+        "rotation": [
+          -1.5707963267948966,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.4,
+        "friction": 0.9,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.wheel",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "dimensions": [
+            0.38,
+            0.38,
+            0.12
+          ],
+          "mass": 0.4,
+          "friction": 0.9,
+          "collision": "auto",
+          "motion": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "car-lesson:wheel-3",
+      "parentId": "car-lesson:car",
+      "name": "Rear right wheel",
+      "kind": "cylinder",
+      "visible": true,
+      "transform": {
+        "position": [
+          -0.42,
+          -0.47,
+          0.24
+        ],
+        "rotation": [
+          -1.5707963267948966,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.4,
+        "friction": 0.9,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.wheel",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "dimensions": [
+            0.38,
+            0.38,
+            0.12
+          ],
+          "mass": 0.4,
+          "friction": 0.9,
+          "collision": "auto",
+          "motion": "dynamic"
+        }
+      }
+    },
+    {
+      "id": "car-lesson:axle-0",
+      "parentId": "car-lesson:car",
+      "name": "Front left axle",
+      "kind": "sphere",
+      "visible": true,
+      "transform": {
+        "position": [
+          0.42,
+          0.47,
+          0.24
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#d7b36b",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.continuous",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "parentBody": "car-lesson:chassis",
+          "childBody": "car-lesson:wheel-0",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "lower": -1.57,
+          "upper": 1.57,
+          "damping": 0.02
+        }
+      }
+    },
+    {
+      "id": "car-lesson:axle-1",
+      "parentId": "car-lesson:car",
+      "name": "Front right axle",
+      "kind": "sphere",
+      "visible": true,
+      "transform": {
+        "position": [
+          0.42,
+          -0.47,
+          0.24
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#d7b36b",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.continuous",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "parentBody": "car-lesson:chassis",
+          "childBody": "car-lesson:wheel-1",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "lower": -1.57,
+          "upper": 1.57,
+          "damping": 0.02
+        }
+      }
+    },
+    {
+      "id": "car-lesson:axle-2",
+      "parentId": "car-lesson:car",
+      "name": "Rear left axle",
+      "kind": "sphere",
+      "visible": true,
+      "transform": {
+        "position": [
+          -0.42,
+          0.47,
+          0.24
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#d7b36b",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.continuous",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "parentBody": "car-lesson:chassis",
+          "childBody": "car-lesson:wheel-2",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "lower": -1.57,
+          "upper": 1.57,
+          "damping": 0.02
+        }
+      }
+    },
+    {
+      "id": "car-lesson:axle-3",
+      "parentId": "car-lesson:car",
+      "name": "Rear right axle",
+      "kind": "sphere",
+      "visible": true,
+      "transform": {
+        "position": [
+          -0.42,
+          -0.47,
+          0.24
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#d7b36b",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.continuous",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "parentBody": "car-lesson:chassis",
+          "childBody": "car-lesson:wheel-3",
+          "axis": [
+            0,
+            0,
+            1
+          ],
+          "lower": -1.57,
+          "upper": 1.57,
+          "damping": 0.02
+        }
+      }
+    },
+    {
+      "id": "car-lesson:motor-0",
+      "parentId": "car-lesson:car",
+      "name": "Front left motor",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          0.42,
+          0.47,
+          0.32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.motor",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "joint": "car-lesson:axle-0",
+          "gain": 1.2,
+          "force": 5,
+          "limit": 12
+        }
+      }
+    },
+    {
+      "id": "car-lesson:motor-1",
+      "parentId": "car-lesson:car",
+      "name": "Front right motor",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          0.42,
+          -0.47,
+          0.32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.motor",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "joint": "car-lesson:axle-1",
+          "gain": 1.2,
+          "force": 5,
+          "limit": 12
+        }
+      }
+    },
+    {
+      "id": "car-lesson:motor-2",
+      "parentId": "car-lesson:car",
+      "name": "Rear left motor",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          -0.42,
+          0.47,
+          0.32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.motor",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "joint": "car-lesson:axle-2",
+          "gain": 1.2,
+          "force": 5,
+          "limit": 12
+        }
+      }
+    },
+    {
+      "id": "car-lesson:motor-3",
+      "parentId": "car-lesson:car",
+      "name": "Rear right motor",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          -0.42,
+          -0.47,
+          0.32
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#db8a56",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.motor",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "joint": "car-lesson:axle-3",
+          "gain": 1.2,
+          "force": 5,
+          "limit": 12
+        }
+      }
+    },
+    {
+      "id": "car-lesson:left",
+      "parentId": "car-lesson:car",
+      "name": "Left drive controller",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          0.16,
+          0.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#a991d5",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.controller",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "body": "car-lesson:chassis",
+          "enabled": true,
+          "label": "left drive",
+          "channel": "left",
+          "gain": 1,
+          "offset": 0
+        }
+      }
+    },
+    {
+      "id": "car-lesson:right",
+      "parentId": "car-lesson:car",
+      "name": "Right drive controller",
+      "kind": "box",
+      "visible": true,
+      "transform": {
+        "position": [
+          0,
+          -0.16,
+          0.5
+        ],
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      },
+      "color": "#a991d5",
+      "physics": {
+        "mass": 0.001,
+        "friction": 0,
+        "motion": "dynamic"
+      },
+      "module": {
+        "definitionId": "comet.controller",
+        "definitionVersion": "1.0.0",
+        "values": {
+          "body": "car-lesson:chassis",
+          "enabled": true,
+          "label": "right drive",
+          "channel": "right",
+          "gain": 1,
+          "offset": 0
+        }
+      }
+    }
+  ],
+  "settings": {
+    "gravity": [
+      0,
+      0,
+      -9.81
+    ],
+    "timestep": 0.002
+  },
+  "prefabs": [],
+  "robotics": {
+    "version": 1,
+    "definitions": [],
+    "joints": [
+      {
+        "id": "car-lesson:axle-0",
+        "moduleId": "car-lesson:axle-0",
+        "parentBodyId": "car-lesson:chassis",
+        "childBodyId": "car-lesson:wheel-0"
+      },
+      {
+        "id": "car-lesson:axle-1",
+        "moduleId": "car-lesson:axle-1",
+        "parentBodyId": "car-lesson:chassis",
+        "childBodyId": "car-lesson:wheel-1"
+      },
+      {
+        "id": "car-lesson:axle-2",
+        "moduleId": "car-lesson:axle-2",
+        "parentBodyId": "car-lesson:chassis",
+        "childBodyId": "car-lesson:wheel-2"
+      },
+      {
+        "id": "car-lesson:axle-3",
+        "moduleId": "car-lesson:axle-3",
+        "parentBodyId": "car-lesson:chassis",
+        "childBodyId": "car-lesson:wheel-3"
+      }
+    ],
+    "connections": [
+      {
+        "id": "car-lesson:motor-0:drive",
+        "from": {
+          "moduleId": "car-lesson:left",
+          "portId": "output"
+        },
+        "to": {
+          "moduleId": "car-lesson:motor-0",
+          "portId": "command"
+        }
+      },
+      {
+        "id": "car-lesson:motor-1:drive",
+        "from": {
+          "moduleId": "car-lesson:right",
+          "portId": "output"
+        },
+        "to": {
+          "moduleId": "car-lesson:motor-1",
+          "portId": "command"
+        }
+      },
+      {
+        "id": "car-lesson:motor-2:drive",
+        "from": {
+          "moduleId": "car-lesson:left",
+          "portId": "output"
+        },
+        "to": {
+          "moduleId": "car-lesson:motor-2",
+          "portId": "command"
+        }
+      },
+      {
+        "id": "car-lesson:motor-3:drive",
+        "from": {
+          "moduleId": "car-lesson:right",
+          "portId": "output"
+        },
+        "to": {
+          "moduleId": "car-lesson:motor-3",
+          "portId": "command"
+        }
+      }
+    ],
+    "attachments": []
+  }
+}

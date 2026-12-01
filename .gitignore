@@ -1,0 +1,17 @@
+node_modules/
+dist/
+dist-electron/
+release/
+.venv/
+__pycache__/
+*.pyc
+test-results/
+playwright-report/
+*.log
+build-backend/
+.cache/
+.env
+.env.*
+!.env.example
+*.comet.tmp
+*.cometasset.tmp
